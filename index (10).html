@@ -1,0 +1,3408 @@
+<!DOCTYPE html>
+<html lang="pt-br"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Simulador de Engenharia de Perfuração - Acesso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    // config do firebase (projeto perfuracaoecompletacaodepocos)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDm4S5Q5jm5opF7hyZixI6EPGmV7QMzfSU",
+      authDomain: "perfuracaoecompletacaodepocos.firebaseapp.com",
+      databaseURL: "https://perfuracaoecompletacaodepocos-default-rtdb.firebaseio.com",
+      projectId: "perfuracaoecompletacaodepocos",
+      storageBucket: "perfuracaoecompletacaodepocos.firebasestorage.app",
+      messagingSenderId: "812115459565",
+      appId: "1:812115459565:web:8ef8701a2f0793c0803be4",
+      measurementId: "G-RMKPS973LK"
+    };
+
+       if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+  </script>
+  <style>
+    :root {
+      --bg-body: #ffffff;
+      --bg-card: #ffffff;
+      --primary: #15803d; 
+      --secondary: #166534;
+      --accent: #dc2626;
+      --text-main: #0f172a;
+      --text-dim: #64748b; 
+      --gold: #b45309;
+      --border: #e2e8f0;
+      --midnight-blue: #0f172a;
+      --grid-color: rgba(30, 41, 59, 0.02);
+      --grid-color-bold: rgba(30, 41, 59, 0.05);
+      --panel-bg: #f8fafc;
+      --input-bg: #ffffff;
+      --enunciado-bg: #ffffff;
+      --text-enunciado: #334155;
+      --btn-resp-bg: #ffffff;
+      --btn-resp-text: #334155;
+    }
+
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --border: #334155;
+      --midnight-blue: #cbd5e1;
+      --grid-color: rgba(255, 255, 255, 0.02);
+      --grid-color-bold: rgba(255, 255, 255, 0.04);
+      --panel-bg: #0f172a;
+      --input-bg: #0f172a;
+      --enunciado-bg: #1e293b;
+      --text-enunciado: #cbd5e1;
+      --btn-resp-bg: #334155;
+      --btn-resp-text: #f1f5f9;
+    }
+
+    body { 
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+      background-color: var(--bg-body);
+      background-image: 
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-color-bold) 2px, transparent 2px),
+        linear-gradient(to bottom, var(--grid-color-bold) 2px, transparent 2px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px 10px;
+      line-height: 1.5;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    ::selection { background: rgba(21, 128, 61, 0.25); color: inherit; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .enunciado.fade-in { animation: fadeSlideIn 0.35s ease; }
+
+    .container { 
+      max-width: 1050px; 
+      margin: auto; 
+      background: var(--bg-card); 
+      padding: 30px 20px;
+      border-radius: 24px; 
+      border: 1.5px solid var(--midnight-blue);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 20px 45px -12px rgba(15, 23, 42, 0.16);
+      position: relative;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    h1 { 
+      font-size: 1.7rem; 
+      color: var(--text-main);
+      text-align: center;
+      margin: 0 0 8px 0; 
+      text-transform: uppercase; 
+      letter-spacing: 1.5px;
+      font-weight: 900;
+    }
+
+    .sub-header { text-align: center; color: var(--text-dim); margin-bottom: 30px; font-size: 0.85rem; letter-spacing: 0.5px; font-weight: 600; }
+
+    .intro-premium {
+      background: linear-gradient(90deg, rgba(21, 128, 61, 0.04), transparent);
+      border-left: 6px solid var(--primary);
+      padding: 15px 20px;
+      margin-bottom: 30px;
+      border-radius: 0 16px 16px 0;
+      font-size: 0.95rem;
+      color: var(--text-enunciado);
+      line-height: 1.6;
+      border-top: 1.5px solid var(--midnight-blue);
+      border-right: 1.5px solid var(--midnight-blue);
+      border-bottom: 1.5px solid var(--midnight-blue);
+    }
+
+    .tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 25px; padding-bottom: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    
+    .tab-btn { 
+      padding: 10px 16px; cursor: pointer; border: 1.5px solid var(--midnight-blue); background: transparent; 
+      font-weight: 700; color: var(--text-dim); transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease; 
+      border-radius: 8px; text-transform: uppercase; font-size: 0.8rem; white-space: nowrap;
+    }
+    .tab-btn:hover:not(.active) { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.25); }
+    .tab-btn.active { 
+      color: #ffffff; 
+      background: var(--primary); 
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+      border-color: var(--midnight-blue);
+    }
+
+    .conteudo-flex { display: flex; gap: 25px; align-items: flex-start; }
+
+    .enunciado { 
+      flex: 1.7; background: var(--enunciado-bg); padding: 25px; border-radius: 20px; line-height: 1.7; font-size: 1.05rem; 
+      text-align: justify; border-left: 8px solid var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+      border-top: 1.5px solid var(--midnight-blue); border-right: 1.5px solid var(--midnight-blue); border-bottom: 1.5px solid var(--midnight-blue); color: var(--text-main);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .painel-resposta {
+      flex: 1.1; background: var(--panel-bg); padding: 22px; border-radius: 20px; display: flex; flex-direction: column; gap: 15px; width: 100%; box-sizing: border-box; border: 1.5px solid var(--midnight-blue);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .painel-resposta h3 { margin: 0; font-size: 0.85rem; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.5px; font-weight: 800; }
+    
+    .input-resposta {
+      width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 12px; font-size: 1.2rem; font-weight: 700; box-sizing: border-box; text-align: center; background: var(--input-bg); transition: all 0.2s; color: var(--text-main);
+    }
+    .input-resposta:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15); }
+    .input-resposta::-webkit-outer-spin-button, .input-resposta::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .input-resposta[type="number"] { -moz-appearance: textfield; }
+
+    .btn-confirmar {
+      width: 100%; background: #1e293b; color: white; padding: 14px; border-radius: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1.5px solid var(--midnight-blue);
+    }
+    body.dark-mode .btn-confirmar { background: #334155; color: white; }
+    .btn-confirmar:hover { background: #0f172a; transform: translateY(-1px); box-shadow: 0 6px 14px -3px rgba(0,0,0,0.25); }
+    .btn-confirmar:active { transform: translateY(0); }
+
+    .placar { display: flex; flex-direction: column; gap: 10px; margin-top: 5px; border-top: 2px dashed var(--border); padding-top: 15px; }
+    .placar-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; background: #1e2530; box-shadow: inset 0 4px 8px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.05); position: relative; overflow: hidden; border: 1.5px solid var(--midnight-blue); }
+    .placar-item::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(255,255,255,0.03) 50%, transparent 50%); background-size: 100% 4px; pointer-events: none; }
+    .placar-label { color: #94a3b8; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+    .led-indicator { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .placar-certos .led-indicator { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .placar-errados .led-indicator { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .placar-desistencias .led-indicator { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .placar-num { font-family: 'Courier New', monospace; font-size: 1.4rem; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: #11161d; border: 1px solid #2a3342; min-width: 45px; text-align: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8); }
+    .placar-certos .placar-num { color: #4ade80; text-shadow: 0 0 5px rgba(74, 222, 128,0.4); }
+    .placar-errados .placar-num { color: #f87171; text-shadow: 0 0 5px rgba(248,113,113,0.4); }
+    .placar-desistencias .placar-num { color: #fbbf24; text-shadow: 0 0 5px rgba(251,191,36,0.4); }
+
+    .controles { display: flex; gap: 15px; margin-top: 25px; flex-wrap: wrap; }
+    .action-btn { flex: 1; min-width: 140px; padding: 14px; border-radius: 12px; cursor: pointer; font-weight: 800; font-size: 0.9rem; text-transform: uppercase; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; border: 1.5px solid var(--midnight-blue); }
+    .btn-gerar { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(21, 128, 61, 0.15); }
+    .btn-gerar:hover { background: var(--secondary); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25); }
+    .btn-gerar:active { transform: translateY(0); }
+    .btn-resp { background: var(--btn-resp-bg); color: var(--btn-resp-text); }
+    .btn-resp:hover { background: var(--panel-bg); transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.25); }
+    .btn-resp:active { transform: translateY(0); }
+
+    .resolucao { display: none; background: var(--enunciado-bg); padding: 25px; border-radius: 20px; margin-top: 25px; border: 1.5px solid var(--midnight-blue); }
+    .status-banner { padding: 12px; border-radius: 10px; font-weight: 900; text-align: center; text-transform: uppercase; margin-bottom: 20px; font-size: 1.1rem; border: 1.5px solid var(--midnight-blue); }
+    .status-acerto { background: #dcfce7; color: #15803d; }
+    .status-erro { background: #fee2e2; color: #b91c1c; }
+    .status-desistencia { background: #fef3c7; color: #b45309; }
+    
+    .explicacao-premium { background: var(--panel-bg); padding: 22px; border-radius: 14px; font-size: 1rem; color: var(--text-main); border: 1px solid var(--border); line-height: 1.7; }
+    .explicacao-premium h4 { margin-top: 0; color: var(--primary); font-size: 1.1rem; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    .explicacao-premium ul { padding-left: 20px; margin: 12px 0; }
+    .explicacao-premium li { margin-bottom: 6px; }
+    .formula-box { background: rgba(21, 128, 61, 0.07); border-left: 4px solid var(--primary); padding: 12px; margin: 15px 0; font-family: 'Courier New', monospace; font-weight: bold; font-size: 1.1rem; border-radius: 0 8px 8px 0; text-align: center; color: var(--text-main); }
+    body.dark-mode .formula-box { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+    .step-highlight { font-weight: 700; color: var(--accent); }
+    body.dark-mode .step-highlight { color: #f87171; }
+
+    .tag-location { display: inline-block; padding: 5px 12px; background: #1e293b; color: white; border-radius: 6px; font-size: 0.72rem; font-weight: 800; margin-bottom: 15px; letter-spacing: 0.5px; text-transform: uppercase; border: 1px solid var(--midnight-blue); }
+    body.dark-mode .tag-location { background: #f1f5f9; color: #0f172a; border-color: #0f172a; }
+
+    .btn-mode-toggle { position: fixed; bottom: 20px; left: 20px; z-index: 1000; background: #0f172a; color: #f1f5f9; border: 1.5px solid #cbd5e1; padding: 12px 20px; border-radius: 50px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); font-size: 0.9rem; text-transform: uppercase; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .btn-mode-toggle:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
+    .btn-sugestao-toggle { position: fixed; top: 20px; left: 20px; z-index: 2500; background: #b45309; color: #fff; border: 1.5px solid #92400e; padding: 12px 20px; border-radius: 50px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); font-size: 0.9rem; text-transform: uppercase; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .btn-sugestao-toggle:hover { background: #92400e; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
+    .sugestao-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 3000; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+    .sugestao-overlay.open { display: flex; }
+    .sugestao-box { background: #ffffff; color: #0f172a; width: 100%; max-width: 480px; border-radius: 16px; padding: 26px 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.45); box-sizing: border-box; }
+    body.dark-mode .sugestao-box { background: #1e293b; color: #f1f5f9; }
+    .sugestao-box h3 { margin: 0 0 6px; font-size: 1.25rem; text-align: center; }
+    .sugestao-box p.sugestao-sub { margin: 0 0 16px; font-size: 0.85rem; opacity: 0.75; line-height: 1.4; text-align: center; }
+    .sugestao-box textarea { width: 100%; min-height: 150px; border-radius: 10px; border: 1.5px solid #cbd5e1; padding: 12px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box; resize: vertical; background: transparent; color: inherit; }
+    .sugestao-box textarea:focus { outline: none; border-color: #b45309; }
+    .sugestao-contador { text-align: right; font-size: 0.75rem; opacity: 0.6; margin-top: 4px; }
+    .sugestao-botoes { display: flex; gap: 10px; margin-top: 18px; justify-content: center; }
+    .sugestao-botoes button { flex: 1 1 0; max-width: 200px; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; font-size: 0.9rem; text-align: center; }
+    .btn-sugestao-cancelar { background: transparent; color: inherit; border: 1.5px solid #94a3b8 !important; }
+    .btn-sugestao-enviar { background: #b45309; color: #fff; }
+    .btn-sugestao-enviar:disabled { opacity: 0.6; cursor: not-allowed; }
+    body.dark-mode .btn-mode-toggle { background: #f1f5f9; color: #0f172a; border-color: #0f172a; }
+    .btn-calc-toggle { position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: #1e293b; color: white; border: 1.5px solid var(--midnight-blue); padding: 12px 20px; border-radius: 50px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); font-size: 0.9rem; text-transform: uppercase; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .btn-calc-toggle:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.28); }
+    
+    .calc-sidebar { position: fixed; top: 0; right: -100%; width: 395px; height: 620px; min-width: 310px; max-width: 650px; min-height: 400px; max-height: 98vh; background: #25292e; box-shadow: -10px 10px 40px rgba(0,0,0,0.5); z-index: 1001; transition: right 0.3s ease-out; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; border-left: 3px solid #3c4148; border-bottom: 4px solid #141619; border-radius: 0 0 0 20px; }
+    .calc-sidebar.open { right: 0; }
+    .calc-caret { display: inline-block; width: 1px; height: 0.9em; margin: 0 1px; background: currentColor; vertical-align: -0.1em; animation: calcCaretBlink 1s steps(1) infinite; }
+    @keyframes calcCaretBlink { 50% { opacity: 0; } }
+    .calc-resize-2d { position: absolute; left: 0; bottom: 0; width: 22px; height: 22px; cursor: nesw-resize; z-index: 1005; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 0 4px 4px; box-sizing: border-box; }
+    .calc-resize-2d::before { content: ""; width: 12px; height: 12px; border-left: 2px solid #8b949e; border-bottom: 2px solid #8b949e; opacity: 0.6; }
+    .calc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #3c4148; padding-bottom: 4px; margin-bottom: 8px; flex-shrink: 0; }
+    .calc-brand { color: #8b949e; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px; }
+    .calc-close { background: transparent; border: none; color: #8b949e; font-size: 1.6rem; cursor: pointer; padding: 0; line-height: 1; }
+    .calc-close:hover { color: #ff7b72; }
+    .calc-screen { background: #8e9783; border: 4px solid #16191c; border-radius: 6px; padding: 8px 12px; text-align: right; margin-bottom: 12px; min-height: 85px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 6px 12px rgba(0,0,0,0.5); font-family: 'Courier New', monospace; flex-shrink: 0; }
+    .calc-status-bar { display: flex; justify-content: space-between; color: #1e231a; font-size: 0.68rem; font-weight: bold; margin-bottom: 2px; border-bottom: 1px dashed rgba(0,0,0,0.15); padding-bottom: 2px; }
+    .calc-status-modes span { margin-right: 4px; opacity: 0.2; }
+    .calc-status-modes span.active { opacity: 1; color: #000; }
+    .calc-history { color: #282f22; font-size: 0.85rem; min-height: 18px; overflow-x: auto; white-space: nowrap; font-weight: bold; text-align: left; }
+    .calc-display { color: #090c06; font-size: 1.8rem; font-weight: 900; overflow-x: auto; white-space: nowrap; text-align: right; }
+    .calc-grid-wrapper { flex-grow: 1; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    .calc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; flex-grow: 1; height: 100%; }
+    
+    .calc-btn { border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px; transition: transform 0.05s, box-shadow 0.05s; height: 100%; min-height: 25px; }
+    .calc-btn:active { transform: translateY(2px); box-shadow: none !important; }
+    .calc-btn.fn { background: #343a42 !important; color: #ffffff !important; box-shadow: 0 3px 0 #1c2024; }
+    .calc-btn.num { background: #4b5563 !important; color: #ffffff !important; font-weight: 800; font-size: 1.15rem; box-shadow: 0 3px 0 #1f2937; }
+    .calc-btn.op { background: #343a42 !important; color: #ffffff !important; font-size: 1.15rem; box-shadow: 0 3px 0 #1c2024; } 
+    .calc-btn.back { background: #be5046 !important; color: #ffffff !important; font-size: 0.8rem; font-weight: 800; box-shadow: 0 3px 0 #843128; }
+    .calc-btn.clear { background: #ca6e26 !important; color: #ffffff !important; font-size: 0.8rem; font-weight: 800; box-shadow: 0 3px 0 #8c4611; }
+    .calc-btn.equal { background: #0366d6 !important; color: #ffffff !important; font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 #004494; }
+
+    .btn-download-top {
+      display: block;
+      width: 100%;
+      background: #15803d;
+      color: white;
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-decoration: none;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.2);
+      border: 1.5px solid #0f172a;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+    .btn-download-top:hover { background: #166534; }
+
+    .layout-principal { display: flex; gap: 22px; align-items: flex-start; }
+    .sidebar-exercicios {
+      flex: 0 0 250px; display: flex; flex-direction: column; gap: 6px;
+      max-height: 720px; overflow-y: auto; padding-right: 6px; box-sizing: border-box;
+      scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+    .sidebar-exercicios::-webkit-scrollbar { width: 6px; }
+    .sidebar-exercicios::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-exercicios::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+.sidebar-exercicios::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary);
+} }
+    .sidebar-exercicios h3 {
+      margin: 0 0 6px 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--text-dim); font-weight: 800; padding-bottom: 8px; border-bottom: 2px solid var(--border);
+    }
+    .sidebar-exercicios .tab-btn { width: 100%; text-align: left; white-space: normal; line-height: 1.3; }
+    .conteudo-principal { flex: 1 1 auto; min-width: 0; }
+
+    .formula-tag {
+      display: block; margin: 12px 0; padding: 10px 14px; border-radius: 8px;
+      background: rgba(21, 128, 61, 0.06); border: 1px dashed var(--primary);
+      font-family: 'Courier New', monospace; font-size: 0.92rem; color: var(--text-main); font-weight: 700;
+    }
+    body.dark-mode .formula-tag { background: rgba(74, 222, 128, 0.12); color: #4ade80; }
+
+    .aviso-desistencia {
+      margin-top: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.78rem; line-height: 1.5;
+      background: #fee2e2; color: #b91c1c; border: 1.5px solid #dc2626; font-weight: 600;
+    }
+    body.dark-mode .aviso-desistencia { background: rgba(220, 38, 38, 0.15); color: #f87171; border-color: #dc2626; }
+
+    @media (max-width: 768px) { 
+      .conteudo-flex { flex-direction: column; } 
+      .painel-resposta { width: 100%; } 
+      .calc-sidebar { width: 92% !important; max-width: 95vw; height: 75vh !important; top: 5% !important; right: -100% !important; border-radius: 20px !important; position: fixed !important; }
+      .calc-sidebar.open { right: 4% !important; }
+      .layout-principal { flex-direction: column; }
+      .sidebar-exercicios { flex-direction: row; flex-wrap: wrap; width: 100%; max-height: none; overflow-y: visible; }
+      .sidebar-exercicios .tab-btn { flex: 1 1 auto; }
+    }
+  
+
+    :root {
+      --bg-body: #ffffff;
+      --bg-card: #ffffff;
+      --primary: #15803d; 
+      --secondary: #166534;
+      --accent: #dc2626;
+      --text-main: #0f172a;
+      --text-dim: #64748b; 
+      --border: #e2e8f0;
+      --grid-color: rgba(30, 41, 59, 0.02);
+      --grid-color-bold: rgba(30, 41, 59, 0.05);
+      --input-bg: #ffffff;
+    }
+
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --border: #334155;
+      --grid-color: rgba(255, 255, 255, 0.02);
+      --grid-color-bold: rgba(255, 255, 255, 0.04);
+      --input-bg: #0f172a;
+    }
+
+    #telaAuth {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+      padding: 20px 10px;
+      background-color: transparent;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .btn-mode-toggle {
+      display: block !important;
+      position: fixed; 
+      bottom: 20px; 
+      left: 20px; 
+      z-index: 1000; 
+      background: #0f172a; 
+      color: #f1f5f9; 
+      border: 1.5px solid #cbd5e1; 
+      padding: 12px 20px; 
+      border-radius: 50px; 
+      font-weight: 800; 
+      cursor: pointer; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+      font-size: 0.9rem; 
+      text-transform: uppercase; 
+      transition: all 0.2s;
+    }
+
+    body.dark-mode .btn-mode-toggle {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #334155;
+    }
+
+    #authContainer {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      padding: 26px 28px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.1);
+      box-sizing: border-box;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+      margin: auto;
+    }
+    
+    .auth-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    
+    .auth-title { 
+      font-size: 1.3rem; 
+      font-weight: 800; 
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    
+    .auth-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: 6px;
+    }
+
+    .auth-tab-btn.active {
+      color: white;
+      background: var(--primary);
+    }
+    
+    .form-group { 
+      position: relative;
+      margin-bottom: 12px; 
+    }
+    
+    .form-group label { 
+      display: block; 
+      font-size: 0.75rem; 
+      font-weight: 700; 
+      text-transform: uppercase; 
+      margin-bottom: 6px; 
+      color: var(--text-dim); 
+      letter-spacing: 0.5px;
+    }
+    
+    .auth-input { 
+      width: 100%; 
+      padding: 10px 16px; 
+      border: 2px solid var(--border); 
+      border-radius: 12px; 
+      font-size: 0.95rem; 
+      font-weight: 500;
+      box-sizing: border-box; 
+      background: var(--input-bg); 
+      color: var(--text-main); 
+      transition: all 0.2s ease;
+    }
+    
+    .auth-input:focus { 
+      border-color: var(--primary); 
+      outline: none; 
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.1);
+    }
+
+    .senha-wrap {
+      position: relative;
+    }
+    .senha-wrap .auth-input {
+      padding-right: 46px; 
+    }
+    .btn-olho {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-olho:hover {
+      color: var(--text-main);
+      background: rgba(128, 128, 128, 0.12);
+    }
+    .btn-olho:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .btn-olho svg {
+      pointer-events: none;
+    }
+    
+    .form-group.success .auth-input { border-color: #22c55e; }
+    .form-group.success label { color: #22c55e; }
+    .form-group.error .auth-input { border-color: var(--accent); background-color: rgba(220, 38, 38, 0.02); }
+    .form-group.error label { color: var(--accent); }
+
+    .error-feedback {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 6px;
+      height: 0;
+      opacity: 0;
+      transform: translateY(-5px);
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+    
+    .form-group.error .error-feedback {
+      height: 16px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-confirmar {
+      width: 100%; 
+      background: var(--primary); 
+      color: white; 
+      padding: 14px; 
+      border-radius: 12px; 
+      font-weight: 800; 
+      text-transform: uppercase; 
+      cursor: pointer; 
+      transition: background 0.2s; 
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+      border: none;
+    }
+    
+    .btn-confirmar:hover { background: var(--secondary); }
+
+    .btn-esqueceu {
+      display: block;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      margin-top: -12px;
+      margin-bottom: 20px;
+      width: 100%;
+      transition: color 0.2s;
+    }
+    .btn-esqueceu:hover {
+      text-decoration: underline;
+      color: var(--secondary);
+    }
+
+    .btn-voltar {
+      display: block;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+      width: 100%;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-voltar:hover {
+      color: var(--text-main);
+      text-decoration: underline;
+    }
+
+  
+    .auth-msg { display: none; margin: 8px 0 4px; padding: 12px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; line-height: 1.4; text-align: center; border: 1.5px solid transparent; }
+    .auth-msg.show { display: block; }
+    .auth-msg.error { background: rgba(220, 38, 38, 0.12); color: #dc2626; border-color: #dc2626; }
+    .auth-msg.success { background: rgba(21, 128, 61, 0.12); color: #15803d; border-color: #15803d; }
+    body.dark-mode .auth-msg.error { color: #f87171; }
+    body.dark-mode .auth-msg.success { color: #4ade80; }
+    .btn-confirmar:disabled { opacity: 0.65; cursor: wait; }
+    .auth-status { text-align: center; font-size: 0.72rem; margin-top: 12px; color: var(--text-dim); }
+    .auth-status.ok { color: #15803d; }
+    .auth-status.off { color: #dc2626; font-weight: 700; }
+    /* iOS dá zoom automático em campos com fonte < 16px e não volta sozinho: isso jogava o aviso fixo pra fora da tela */
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+
+  
+    .custom-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      left: 5%;
+      right: 5%;
+      width: 90%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px -5px rgba(21, 128, 61, 0.3);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      z-index: 5000;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      -webkit-transform: translateY(-160%);
+      transform: translateY(-160%);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s, visibility 0.4s;
+      box-sizing: border-box;
+    }
+    .custom-toast.show {
+      -webkit-transform: translateY(0);
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+    .custom-toast.toast-error {
+      background: var(--accent);
+      box-shadow: 0 10px 25px -5px rgba(220, 38, 38, 0.3);
+    }
+  
+
+    .painel-ranking {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+    .painel-ranking h3 {
+      margin: 0 0 10px 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+    }
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+    .ranking-item:nth-child(odd) {
+      background: rgba(128,128,128,0.06);
+    }
+    .ranking-item.ranking-voce {
+      background: rgba(21, 128, 61, 0.12);
+      font-weight: 700;
+      border: 1px solid var(--primary);
+    }
+    .ranking-pos {
+      width: 28px;
+      font-weight: 800;
+      color: var(--text-dim);
+    }
+    .ranking-nome {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ranking-count {
+      font-weight: 700;
+      color: var(--primary);
+    }
+.ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    transition: all .2s ease;
+}
+
+.ranking-item:nth-child(n+4):nth-child(odd) {
+    background: rgba(128,128,128,0.06);
+}
+
+.ranking-item:nth-child(1){
+    background: linear-gradient(90deg,#fff7cc,#ffd700);
+    border:2px solid #d4af37;
+    color:#6b4e00;
+    font-weight:800;
+    box-shadow:0 0 15px rgba(255,215,0,.35);
+}
+
+.ranking-item:nth-child(1) .ranking-pos,
+.ranking-item:nth-child(1) .ranking-count{
+    color:#8b6508;
+}
+
+
+.ranking-item:nth-child(2){
+    background:linear-gradient(90deg,#fafafa,#c0c0c0);
+    border:2px solid #9e9e9e;
+    color:#444;
+    font-weight:800;
+    box-shadow:0 0 12px rgba(192,192,192,.35);
+}
+
+.ranking-item:nth-child(2) .ranking-pos,
+.ranking-item:nth-child(2) .ranking-count{
+    color:#666;
+}
+
+.ranking-item:nth-child(3){
+    background:linear-gradient(90deg,#f6d3b1,#cd7f32);
+    border:2px solid #a45a2a;
+    color:#5b3312;
+    font-weight:800;
+    box-shadow:0 0 12px rgba(205,127,50,.35);
+}
+
+.ranking-item:nth-child(3) .ranking-pos,
+.ranking-item:nth-child(3) .ranking-count{
+    color:#7a3f16;
+}
+    .ranking-vazio {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+    .painel-meu-desempenho {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+    }
+    .painel-meu-desempenho h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+    }
+    .meu-desempenho-conteudo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+    .meu-desempenho-pos {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 28px;
+    }
+    .meu-desempenho-nome {
+      flex: 1;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meu-desempenho-info {
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .ranking-diagnostico {
+       display: none;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dotted var(--border);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      font-family: monospace;
+      word-break: break-word;
+    }
+
+     *, *::before, *::after { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { letter-spacing: 0.1px; }
+
+    .container {
+      padding: 34px 26px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.06), 0 28px 56px -24px rgba(15, 23, 42, 0.22);
+    }
+
+    h1 {
+      letter-spacing: 2px;
+      color: #000000;
+      -webkit-text-fill-color: #000000;
+    }
+    .auth-page-title {
+      font-size: 1.7rem;
+      text-align: center;
+      margin: 0 auto 20px auto;
+      max-width: 1050px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 900;
+      color: #000000;
+      -webkit-text-fill-color: #000000;
+    }
+    body.dark-mode .auth-page-title {
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+    }
+    body.dark-mode h1 {
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+    }
+
+    .sub-header { letter-spacing: 1.2px; margin-bottom: 34px; }
+
+    .intro-premium { box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.12); transition: box-shadow 0.25s ease; }
+    .intro-premium:hover { box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.18); }
+
+    .tabs { gap: 10px; }
+    .tab-btn.active { box-shadow: 0 6px 16px -4px rgba(21, 128, 61, 0.35); }
+    .sidebar-exercicios .tab-btn { padding: 12px 14px; }
+    .sidebar-exercicios .tab-btn.active { transform: translateX(2px); }
+
+    .enunciado { transition: box-shadow 0.25s ease, transform 0.25s ease; }
+    .enunciado:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.03), 0 14px 28px -10px rgba(15, 23, 42, 0.14); }
+
+    .painel-resposta { position: relative; overflow: hidden; }
+    .painel-resposta::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .input-resposta { letter-spacing: 0.3px; transition: all 0.2s ease, transform 0.15s ease; }
+    .input-resposta:focus { transform: translateY(-1px); }
+
+    .btn-confirmar, .action-btn, .btn-download-top {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, background 0.2s ease;
+    }
+    .btn-confirmar:hover, .btn-gerar:hover, .btn-download-top:hover { filter: brightness(1.04); }
+
+    .placar-item { transition: transform 0.15s ease; }
+    .placar-item:hover { transform: translateX(2px); }
+    .placar-num { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+    .placar-certos .led-indicator { animation: pulseGreen 2.2s ease-in-out infinite; }
+    .placar-errados .led-indicator { animation: pulseRed 2.2s ease-in-out infinite; }
+    @keyframes pulseGreen { 0%, 100% { box-shadow: 0 0 6px #22c55e; } 50% { box-shadow: 0 0 14px #22c55e; } }
+    @keyframes pulseRed { 0%, 100% { box-shadow: 0 0 6px #ef4444; } 50% { box-shadow: 0 0 14px #ef4444; } }
+
+    .ranking-item { transition: transform 0.15s ease, background-color 0.15s ease; }
+    .ranking-item:hover { transform: translateX(2px); }
+    .ranking-item.ranking-voce { box-shadow: 0 2px 8px -2px rgba(21, 128, 61, 0.25); }
+
+    .status-banner { letter-spacing: 1px; box-shadow: 0 4px 12px -6px rgba(0,0,0,0.15); }
+    .explicacao-premium h4 { letter-spacing: 0.3px; }
+    .formula-box { letter-spacing: 0.5px; box-shadow: inset 0 0 0 1px rgba(21, 128, 61, 0.08); }
+
+    #authContainer { padding: 32px 30px; box-shadow: 0 2px 6px rgba(15,23,42,0.05), 0 30px 60px -24px rgba(15, 23, 42, 0.22); }
+    .auth-title { letter-spacing: 0.3px; }
+    .auth-input:focus { transform: translateY(-1px); }
+    .auth-tab-btn.active { box-shadow: 0 4px 12px -4px rgba(21, 128, 61, 0.35); }
+
+    .btn-mode-toggle, .btn-calc-toggle, .btn-sugestao-toggle {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-mode-toggle:hover, .btn-calc-toggle:hover { filter: brightness(1.08); }
+
+    .calc-sidebar { box-shadow: -14px 14px 46px rgba(0,0,0,0.55); }
+    .calc-btn { transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease; }
+    .calc-btn:hover { filter: brightness(1.08); }
+    .calc-display { letter-spacing: 0.5px; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+    @media (max-width: 480px) {
+      .container { padding: 24px 16px; border-radius: 18px; }
+      h1 { font-size: 1.35rem; letter-spacing: 1px; }
+    }
+    .formula-box sub, .formula-tag sub, .explicacao-premium sub {
+      font-size: 0.68em;
+      line-height: 0;
+      position: relative;
+      bottom: -0.3em;
+    }
+  </style>
+</head>
+<body style="user-select: auto;">
+
+<button class="btn-mode-toggle" id="btnModeToggle" onclick="toggleModoNoturno()">Modo Dark</button>
+
+<!-- Componente de aviso interno integrado e moderno: fica fora das telas (auth/app) pra funcionar em qualquer uma delas -->
+<div id="toastAviso" class="custom-toast">Cadastro efetuado com sucesso! Redirecionando...</div>
+
+<div id="telaAuth" style="display: block;">
+
+
+<h1 class="auth-page-title">SIMULADOR DE ENGENHARIA DE PERFURAÇÃO</h1>
+
+
+<div id="authContainer">
+  <div class="auth-header">
+    <div class="auth-title" id="formTitle">Entrada / Login</div>
+    <div class="auth-subtitle" id="formSubtitle">Insira os dados da conta cadastrada para aceder ao painel</div>
+  </div>
+
+  <div class="auth-tabs" id="authTabsArea" style="display: flex;">
+    <button class="auth-tab-btn" id="tabCadastro" onclick="definirModoAuth('cadastro')">Cadastro</button>
+    <button class="auth-tab-btn active" id="tabEntrada" onclick="definirModoAuth('entrada')">Entrada</button>
+  </div>
+  
+  <form id="authForm" onsubmit="processarAutenticacao(event)" novalidate="">
+    
+    <div class="form-group" id="groupName" style="display: none;">
+      <label for="regName">Nome Completo</label>
+      <input type="text" id="regName" class="auth-input" autocomplete="name" autocapitalize="words" autocorrect="off">
+      <div class="error-feedback">⚠️ Digite seu nome completo (mínimo nome e sobrenome).</div>
+    </div>
+
+    <div class="form-group success" id="groupEmail" style="display: block;">
+      <label for="regEmail">E-mail Institucional</label>
+      <input type="email" id="regEmail" class="auth-input" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <div class="error-feedback" id="emailFeedback">⚠️ Utilize o e-mail institucional para o cadastro</div>
+    </div>
+
+    <div class="form-group success" id="groupPass" style="display: block;">
+      <label for="regPass" id="lblPass">Senha de Acesso</label>
+      <div class="senha-wrap">
+        <input type="password" id="regPass" class="auth-input" placeholder="Mínimo de 6 caracteres" autocomplete="new-password" aria-autocomplete="list">
+        <button type="button" class="btn-olho" id="olhoRegPass" onclick="toggleSenhaVisivel('regPass', this)" aria-label="Mostrar senha" aria-pressed="false">
+          <svg class="icone-olho-aberto" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <svg class="icone-olho-fechado" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a19.7 19.7 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a19.5 19.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+      </div>
+      <div class="error-feedback" id="passFeedback">⚠️ A senha precisa ter pelo menos 6 caracteres.</div>
+    </div>
+
+    <div class="form-group" id="groupConfirmPass" style="display: none;">
+      <label for="regConfirmPass">Confirmar Nova Senha</label>
+      <div class="senha-wrap">
+        <input type="password" id="regConfirmPass" class="auth-input" placeholder="Digite a senha novamente" autocomplete="new-password">
+        <button type="button" class="btn-olho" id="olhoRegConfirmPass" onclick="toggleSenhaVisivel('regConfirmPass', this)" aria-label="Mostrar senha" aria-pressed="false">
+          <svg class="icone-olho-aberto" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <svg class="icone-olho-fechado" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a19.7 19.7 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a19.5 19.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        </button>
+      </div>
+      <div class="error-feedback" id="confirmPassFeedback">⚠️ As senhas digitadas não coincidem.</div>
+    </div>
+
+    <button type="button" class="btn-esqueceu" id="btnEsqueceuSenha" onclick="definirModoAuth('recuperacao')" style="display: block;">Esqueceu a senha?</button>
+
+    <div class="auth-msg" id="authMensagem" role="alert" aria-live="polite"></div>
+
+    <button type="submit" class="btn-confirmar" id="btnAction" style="margin-top: 10px; padding: 16px;">Validar e Entrar</button>
+
+    <button type="button" class="btn-voltar" id="btnVoltar" onclick="definirModoAuth('entrada')" style="display: none;">Voltar para o Login</button>
+    <div class="auth-status" id="authStatus">v6.6</div>
+  </form>
+</div>
+
+
+</div>
+
+
+<div id="telaSimulador" style="display: none;">
+
+
+<div class="container">
+  <h1>SIMULADOR DE ENGENHARIA DE PERFURAÇÃO</h1>
+  <p class="sub-header">PROPRIEDADES DA COLUNA E DIRETRIZES OPERACIONAIS - V1.6</p>
+
+  <div class="intro-premium">
+    Esta ferramenta foi idealizada e desenvolvida pelo estudante <strong>Mateus Alves Batista</strong>, sob a supervisão do professor <strong>Marcello Araújo Dantas</strong>, do <strong>IFPB - Campus Campina Grande</strong>. As fórmulas utilizadas têm como referência a <strong>API RP 7G</strong> (American Petroleum Institute), norma que estabelece práticas recomendadas para o projeto, a seleção e a definição dos limites operacionais de colunas de perfuração na indústria de óleo e gás.
+  </div>
+
+  <div class="layout-principal">
+    <div class="sidebar-exercicios tabs">
+      <h3>Propostas de Exercícios</h3>
+      <button class="tab-btn active" id="tab0" onclick="mudarAba(0)">Fator de Flutuação</button>
+      <button class="tab-btn" id="tab1" onclick="mudarAba(1)">Peso dos Comandos (Ar/Imerso)</button>
+      <button class="tab-btn" id="tab2" onclick="mudarAba(2)">Peso dos HW's (Ar/Imerso)</button>
+      <button class="tab-btn" id="tab3" onclick="mudarAba(3)">Comprimento Restante de DPs</button>
+      <button class="tab-btn" id="tab4" onclick="mudarAba(4)">Peso dos DP's (Ar/Imerso)</button>
+      <button class="tab-btn" id="tab5" onclick="mudarAba(5)">Peso Máximo sobre a Broca (PSB)</button>
+      <button class="tab-btn" id="tab6" onclick="mudarAba(6)">Número de Comandos</button>
+      <button class="tab-btn" id="tab7" onclick="mudarAba(7)">Peso da Linha Neutra</button>
+      <button class="tab-btn" id="tab8" onclick="mudarAba(8)">Posição da Linha Neutra</button>
+      <button class="tab-btn" id="tab9" onclick="mudarAba(9)">Tração no Topo dos DC's</button>
+      <button class="tab-btn" id="tab10" onclick="mudarAba(10)">Tração no Topo dos HWs</button>
+      <button class="tab-btn" id="tab11" onclick="mudarAba(11)">Tração no topo dos DP'S (Perfurando)</button>
+      <button class="tab-btn" id="tab12" onclick="mudarAba(12)">Peso da Coluna Suspensa</button>
+      <button class="tab-btn" id="tab13" onclick="mudarAba(13)">Peso da Coluna no Ar</button>
+      <button class="tab-btn" id="tab14" onclick="mudarAba(14)">Resistência à Tração do Tubo (Novo/Premium/Classe 2)</button>
+      <button class="tab-btn" id="tab15" onclick="mudarAba(15)">Pressão Interna - Barlow (Novo/Premium/Classe 2)</button>
+      <button class="tab-btn" id="tab16" onclick="mudarAba(16)">Pressão Interna - Valor Corrigido (FS 1,1)</button>
+      <button class="tab-btn" id="tab17" onclick="mudarAba(17)">Leitura do Indicador de Peso</button>
+      <button class="tab-btn" id="tab18" onclick="mudarAba(18)">Peso de Comandos Compostos (Múltiplas Seções)</button>
+    </div>
+
+    <div class="conteudo-principal">
+      <div class="conteudo-flex">
+        <div id="area-exercicio" class="enunciado">
+              <span class="tag-location">DATA DOS DADOS: 01 de outubro de 2013 | LOCAL: Brasil (Rio de Janeiro / Bacia de Santos) | PROFUNDIDADE: 3452 m (Poço Ultra-profundo) | TIPO DE POÇO: Direcional (D)</span><br>
+              No turno operacional do dia <strong>01 de outubro de 2013</strong>, <strong>o Engenheiro de Perfuração Leonardo Ferreira Batista</strong> registrou que o fluido hidráulico no poço possuía uma densidade de <strong>11,2 lb/gal</strong>.<br><br>
+              <span class="formula-tag">Fórmula: FF = 1 − (ρ<sub>fluido</sub> / ρ<sub>aço</sub>)</span>
+              <strong>Determine:</strong> O Fator de Flutuação exato da coluna estrutural, com no máximo 3 casas decimais (sem arredondamento).
+              <div class="aviso-desistencia">⚠️ Atenção: se você clicar em "Resolução Do Exercício" em vez de responder, isso será contabilizado como uma <strong>desistência</strong> deste exercício no seu placar/ranking.</div></div>
+
+        <div class="painel-resposta">
+          <h3>Sua Resposta</h3>
+          <input type="number" step="any" id="inputUser" class="input-resposta" placeholder="Digite o valor aqui" lang="en" disabled="">
+          <div id="painelTriplo" style="display:none; flex-direction:column; gap:10px;">
+            <div>
+              <h3 style="margin-bottom:6px;">Novo</h3>
+              <input type="number" step="any" id="inputUserNovo" class="input-resposta" placeholder="Rpi Novo (psi)" lang="en" disabled="">
+            </div>
+            <div>
+              <h3 style="margin-bottom:6px;">Premium</h3>
+              <input type="number" step="any" id="inputUserPremium" class="input-resposta" placeholder="Rpi Premium (psi)" lang="en" disabled="">
+            </div>
+            <div>
+              <h3 style="margin-bottom:6px;">Classe 2</h3>
+              <input type="number" step="any" id="inputUserClasse2" class="input-resposta" placeholder="Rpi Classe 2 (psi)" lang="en" disabled="">
+            </div>
+          </div>
+          <button class="btn-confirmar" onclick="validarResposta()">Confirmar Resposta</button>
+           
+          <div class="placar">
+            <div class="placar-item placar-certos"><span class="placar-label"><span class="led-indicator"></span> Acertos</span><span class="placar-num" id="ptsCertos">1</span></div>
+            <div class="placar-item placar-errados"><span class="placar-label"><span class="led-indicator"></span> Erros</span><span class="placar-num" id="ptsErrados">0</span></div>
+            <div class="placar-item placar-desistencias"><span class="placar-label"><span class="led-indicator"></span> Desistências</span><span class="placar-num" id="ptsDesist">0</span></div>
+          </div>
+
+          <div class="painel-ranking">
+            <h3>Top 10 - Mais Acertos</h3>
+            <div id="listaRanking"><div class="ranking-item ranking-voce">
+            <span class="ranking-pos">1º</span>
+            <span class="ranking-nome">obh nini</span>
+            <span class="ranking-count">1</span>
+          </div></div>
+            <div class="painel-meu-desempenho" id="painelMeuDesempenho" style="display:none;">
+              <h3>Seu Desempenho</h3>
+              <div class="meu-desempenho-conteudo" id="meuDesempenhoConteudo"></div>
+            </div>
+            <div id="diagnosticoRanking" class="ranking-diagnostico"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controles">
+        <button class="action-btn btn-gerar" onclick="gerarExercicio()">Gerar Novo Exercício</button>
+        <button class="action-btn btn-resp" onclick="desistirEVerResposta()">Resolução Do Exercício</button>
+      </div>
+
+      <div id="area-resposta" class="resolucao" style="display: block;"><div class="status-banner status-acerto">RESPOSTA CORRETA!</div><div class="explicacao-premium"><strong>Gabarito Esperado:</strong> 0,828<br><br><strong>Passo a Passo Técnico:</strong><br><h4>Fator de Flutuação</h4>
+                 O fator de flutuação compensa o empuxo exercido pelo fluido de perfuração sobre o aço da coluna.<br>
+                 <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / ρ<sub>aço</sub>)</div>
+                 Onde a densidade teórica do aço é padronizada em <strong>65,4 lb/gal</strong> (ou 490 lb/ft³).<br>
+                 <ul>
+                  <li>Densidade do fluido (ρ): <span class="step-highlight">11,2 lb/gal</span></li>
+                  <li>Cálculo: 1 − (11,2 / 65,4)</li>
+                 </ul>
+                 <div class="formula-box">FF = 0,828 (truncado em 3 casas decimais)</div></div></div>
+      </div>
+    </div>
+  </div>
+
+
+<button class="btn-calc-toggle" id="btnCalcToggle" onclick="toggleCalculadora()">Calculadora</button>
+
+<div class="calc-sidebar" id="calcSidebar">
+  <div class="calc-resize-2d" id="calcResize2D"></div>
+  <div class="calc-header">
+    <span class="calc-brand">CALCULADORA CIENTÍFICA V1.6</span>
+    <button class="calc-close" onclick="toggleCalculadora()">×</button>
+  </div>
+  
+  <div class="calc-screen">
+    <div class="calc-status-bar">
+      <div class="calc-status-modes"><span id="modeDeg" class="active">DEG</span><span id="modeRad" class="">RAD</span></div>
+    </div>
+    <div class="calc-history" id="calcHistory">1-(11.2÷65.4)</div>
+    <div class="calc-display" id="calcDisplay">0.828746</div>
+  </div>
+  
+  <div class="calc-grid-wrapper">
+    <div class="calc-grid">
+      <button class="calc-btn fn" onclick="handleCalc('(')">(</button>
+      <button class="calc-btn fn" onclick="handleCalc(')')">)</button>
+
+      <button class="calc-btn fn" onclick="handleCalc('pi')">π</button>
+      <button class="calc-btn fn" onclick="handleCalc('e')">e</button>
+      <button class="calc-btn fn" onclick="handleCalc('inv')">1/x</button>
+      <button class="calc-btn op" onclick="handleCalc('neg')">±</button>
+
+      <button class="calc-btn fn" onclick="handleCalc('sin')">sin</button>
+      <button class="calc-btn fn" onclick="handleCalc('cos')">cos</button>
+      <button class="calc-btn fn" onclick="handleCalc('tan')">tan</button>
+      <button class="calc-btn fn" onclick="handleCalc('radDeg')">D⇄R</button>
+      <button class="calc-btn fn" onclick="handleCalc('abs')">|x|</button>
+      <button class="calc-btn fn" onclick="handleCalc('yroot')">ⁿ√x</button>
+
+      <button class="calc-btn fn" onclick="handleCalc('sqrt')">√</button>
+      <button class="calc-btn fn" onclick="handleCalc('sqr')">x²</button>
+      <button class="calc-btn fn" onclick="handleCalc('^')">xʸ</button>
+      <button class="calc-btn fn" onclick="handleCalc('ln')">ln</button>
+      <button class="calc-btn fn" onclick="handleCalc('log')">log</button>
+      <button class="calc-btn fn" onclick="handleCalc('fact')">x!</button>
+
+      <button class="calc-btn num" onclick="handleCalc('7')">7</button>
+      <button class="calc-btn num" onclick="handleCalc('8')">8</button>
+      <button class="calc-btn num" onclick="handleCalc('9')">9</button>
+      <button class="calc-btn fn" onclick="handleCalc('nPr')">nPr</button>
+      <button class="calc-btn back" onclick="handleCalc('DEL')">DEL</button>
+      <button class="calc-btn clear" onclick="handleCalc('AC')">AC</button>
+
+      <button class="calc-btn num" onclick="handleCalc('4')">4</button>
+      <button class="calc-btn num" onclick="handleCalc('5')">5</button>
+      <button class="calc-btn num" onclick="handleCalc('6')">6</button>
+      <button class="calc-btn fn" onclick="handleCalc('nCr')">nCr</button>
+      <button class="calc-btn op" onclick="handleCalc('*')">×</button>
+      <button class="calc-btn op" onclick="handleCalc('/')">÷</button>
+
+      <button class="calc-btn num" onclick="handleCalc('1')">1</button>
+      <button class="calc-btn num" onclick="handleCalc('2')">2</button>
+      <button class="calc-btn num" onclick="handleCalc('3')">3</button>
+      <button class="calc-btn op" onclick="handleCalc('%')">%</button>
+      <button class="calc-btn op" onclick="handleCalc('+')">+</button>
+      <button class="calc-btn op" onclick="handleCalc('-')">-</button>
+
+      <button class="calc-btn num" onclick="handleCalc('0')">0</button>
+      <button class="calc-btn num" onclick="handleCalc('.')">.</button>
+      <button class="calc-btn fn" style="background:#343a42 !important; color:#ffffff !important;" onclick="handleCalc('setN')">N</button>
+      <button class="calc-btn fn" style="background:#535a63; color:#ffffff;" onclick="handleCalc('ANS')">Ans</button>
+      <button class="calc-btn equal" style="grid-column: span 2;" onclick="handleCalc('=')">=</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="sugestao-overlay" id="sugestaoOverlay">
+  <div class="sugestao-box">
+    <h3>Enviar sugestão de melhoria</h3>
+    <p class="sugestao-sub">Sua mensagem é enviada de forma anônima. Escreva o que você acha que poderia melhorar no simulador.</p>
+    <textarea id="sugestaoTexto" maxlength="3000" placeholder="Digite sua sugestão aqui..." oninput="atualizarContadorSugestao()"></textarea>
+    <div class="sugestao-contador" id="sugestaoContador">0 / 3000</div>
+    <div class="sugestao-botoes">
+      <button class="btn-sugestao-cancelar" onclick="toggleSugestao()">Cancelar</button>
+      <button class="btn-sugestao-enviar" id="btnEnviarSugestao" onclick="enviarSugestao()">Enviar anonimamente</button>
+    </div>
+    <div style="text-align: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed #cbd5e1;">
+      <button type="button" onclick="toggleSugestao(); toggleVerSugestoes();" style="background: none; border: none; cursor: pointer; color: inherit; opacity: 0.65; font-size: 0.78rem; text-decoration: underline;">🔒 Ver sugestões anônimas</button>
+    </div>
+  </div>
+</div>
+
+<div class="sugestao-overlay" id="verSugestoesOverlay">
+  <div class="sugestao-box" id="verSugestoesSenhaBox">
+    <h3>Área de sugestões</h3>
+    <p class="sugestao-sub">Digite a senha de administrador para visualizar as sugestões anônimas enviadas.</p>
+    <div class="senha-wrap" style="margin-bottom: 6px;">
+      <input type="password" id="senhaAdminSugestoes" class="auth-input" placeholder="Senha de administrador" maxlength="10" onkeydown="if(event.key==='Enter') verificarSenhaAdminSugestoes()">
+      <button type="button" class="btn-olho" id="olhoSenhaAdminSugestoes" onclick="toggleSenhaVisivel('senhaAdminSugestoes', this)" aria-label="Mostrar senha" aria-pressed="false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      </button>
+    </div>
+    <div class="error-feedback" id="senhaAdminFeedback" style="display:none;">⚠️ Senha incorreta.</div>
+    <div class="sugestao-botoes">
+      <button class="btn-sugestao-cancelar" onclick="toggleVerSugestoes()">Cancelar</button>
+      <button class="btn-sugestao-enviar" onclick="verificarSenhaAdminSugestoes()">Entrar</button>
+    </div>
+  </div>
+
+  <div class="sugestao-box" id="verSugestoesListaBox" style="display: none; max-width: 620px; max-height: 80vh; overflow-y: auto;">
+    <h3>Sugestões anônimas recebidas</h3>
+    <p class="sugestao-sub">Lista de sugestões: mostra todas as sugestões enviadas.</p>
+    <div id="listaSugestoesConteudo"></div>
+    <div class="sugestao-botoes">
+      <button class="btn-sugestao-cancelar" onclick="toggleVerSugestoes()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+   (function () {
+    function mostrarBannerErro(msg) {
+      let banner = document.getElementById('_bannerErroDiagnostico');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = '_bannerErroDiagnostico';
+        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#b00020;color:#fff;padding:12px 16px;font:14px/1.4 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto;box-shadow:0 2px 8px rgba(0,0,0,.4);';
+        document.body.insertBefore(banner, document.body.firstChild);
+      }
+      const linha = document.createElement('div');
+      linha.style.marginBottom = '6px';
+      linha.style.borderBottom = '1px solid rgba(255,255,255,.3)';
+      linha.style.paddingBottom = '6px';
+      linha.textContent = '⚠️ ERRO: ' + msg;
+      banner.appendChild(linha);
+    }
+    window.addEventListener('error', function (ev) {
+      mostrarBannerErro((ev.message || 'erro desconhecido') + ' (linha ' + ev.lineno + ', coluna ' + ev.colno + ')');
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      const r = ev.reason;
+      mostrarBannerErro('Promise rejeitada: ' + (r && r.message ? r.message : r));
+    });
+  })();
+ 
+  let modoAtual = 'cadastro';
+
+  let usuarioLogado = null;
+
+  function toggleSenhaVisivel(idInput, btnEl) {
+    const input = document.getElementById(idInput);
+    if (!input || !btnEl) return;
+
+    const iconeAberto = btnEl.querySelector('.icone-olho-aberto');
+    const iconeFechado = btnEl.querySelector('.icone-olho-fechado');
+    const estaVisivel = input.type === 'text';
+
+    input.type = estaVisivel ? 'password' : 'text';
+    iconeAberto.style.display = estaVisivel ? '' : 'none';
+    iconeFechado.style.display = estaVisivel ? 'none' : '';
+    btnEl.setAttribute('aria-label', estaVisivel ? 'Mostrar senha' : 'Ocultar senha');
+    btnEl.setAttribute('aria-pressed', String(!estaVisivel));
+
+        input.focus();
+    const posicao = input.value.length;
+    try { input.setSelectionRange(posicao, posicao); } catch (e) { /* alguns navegadores/tipos não suportam, ignora */ }
+  }
+
+  let ultimoErroRede = ''; 
+  async function lerRankingFirebase() {
+    try {
+      const snapshot = await db.ref('rankings').once('value');
+      return snapshot.exists() ? snapshot.val() : {};
+    } catch (erro) {
+      console.error(" Erro ao carregar ranking:", erro);
+      ultimoErroRede = String(erro);
+      return null; 
+    }
+  }
+
+  async function obterRankingRemoto(indexAba) {
+    try {
+          const dados = await lerRankingFirebase();
+      if (dados === null) return null; 
+      ultimoErroRede = '';
+      const dadosAba = dados[String(indexAba)] || {};
+      return Object.values(dadosAba);
+    } catch (erro) {
+      ultimoErroRede = String(erro && erro.message ? erro.message : erro);
+      console.warn(" Falha ao ler o ranking global:", erro);
+      return null;
+    }
+  }
+
+  async function salvarRankingRemoto(indexAba) {
+    if (!usuarioLogado || !usuarioLogado.email) return null;
+
+    const userKey = usuarioLogado.email.replace(/[\.\#\$\[\]]/g, "_");
+    const chaveAba = String(indexAba);
+
+    const refUsuario = db.ref(`rankings/${chaveAba}/${userKey}`);
+
+    try {
+          const snapshot = await refUsuario.once('value');
+      let contagemAtual = 0;
+
+      if (snapshot.exists()) {
+        contagemAtual = snapshot.val().contagem || 0;
+      }
+
+           await refUsuario.set({
+        nome: usuarioLogado.nome,
+        email: usuarioLogado.email,
+        contagem: contagemAtual + 1
+      });
+
+      console.log(" Ranking atualizado com sucesso!");
+      ultimoErroRede = '';
+           const dadosAtualizadosAba = (await lerRankingFirebase()) || {};
+      return Object.values(dadosAtualizadosAba[chaveAba] || {});
+    } catch (erro) {
+      console.error(" Erro ao salvar ranking:", erro);
+      ultimoErroRede = String(erro);
+      return null; 
+    }
+  }
+
+  let historicoDiagnostico = [];
+
+  function atualizarDiagnostico(texto) {
+    const el = document.getElementById('diagnosticoRanking');
+    if (!el) return;
+    const hora = new Date().toLocaleTimeString('pt-BR');
+    const linha = ultimoErroRede ? `[${hora}] ${texto} (erro: ${ultimoErroRede})` : `[${hora}] ${texto}`;
+    historicoDiagnostico.push(linha);
+    if (historicoDiagnostico.length > 4) historicoDiagnostico.shift(); 
+    el.innerHTML = historicoDiagnostico.join('<br>');
+  }
+
+  async function registrarTentativa(indexAba) {
+    if (!usuarioLogado) { atualizarDiagnostico('tentativa ignorada: usuarioLogado está vazio (login não detectado)'); return; }
+
+    atualizarDiagnostico('gravando no ranking global...');
+    const rankingAtualizado = await salvarRankingRemoto(indexAba);
+    if (rankingAtualizado === null) {
+      atualizarDiagnostico('FALHA ao gravar no ranking global');
+      mostrarNotificacao("Não consegui gravar no ranking global agora. Tente novamente em instantes.", "error");
+      atualizarRanking();
+      return;
+    }
+
+    atualizarDiagnostico('OK — gravado no ranking global com sucesso');
+    if (abaAtual === indexAba) renderizarRanking(rankingAtualizado);
+    else atualizarRanking();
+  }
+
+  function renderizarRanking(listaUsuarios) {
+    const painel = document.getElementById('listaRanking');
+    if (!painel) return;
+    const ordenada = [...listaUsuarios].sort((a, b) => b.contagem - a.contagem);
+    const lista = ordenada.slice(0, 10);
+
+    if (lista.length === 0) {
+      painel.innerHTML = '<div class="ranking-vazio">Ninguém resolveu este exercício ainda. Seja o primeiro a resolver!</div>';
+    } else {
+      painel.innerHTML = lista.map((u, i) => {
+        const destaque = (usuarioLogado && u.email === usuarioLogado.email) ? ' ranking-voce' : '';
+        return `<div class="ranking-item${destaque}">
+          <span class="ranking-pos">${i + 1}º</span>
+          <span class="ranking-nome">${u.nome}</span>
+          <span class="ranking-count">${u.contagem}</span>
+        </div>`;
+      }).join('');
+    }
+
+    atualizarMeuDesempenho(ordenada);
+  }
+
+  function atualizarMeuDesempenho(listaOrdenada) {
+    const box = document.getElementById('painelMeuDesempenho');
+    const conteudo = document.getElementById('meuDesempenhoConteudo');
+    if (!box || !conteudo) return;
+
+    if (!usuarioLogado || !usuarioLogado.email) {
+      box.style.display = 'none';
+      return;
+    }
+
+    box.style.display = 'block';
+    const posicao = listaOrdenada.findIndex(u => u.email === usuarioLogado.email);
+
+    if (posicao === -1) {
+      conteudo.innerHTML = `
+        <span class="meu-desempenho-nome">${usuarioLogado.nome}</span>
+        <span class="meu-desempenho-info">0 acertos neste exercício</span>
+      `;
+      return;
+    }
+
+    const meuRegistro = listaOrdenada[posicao];
+    const rotuloAcertos = meuRegistro.contagem === 1 ? 'acerto' : 'acertos';
+    conteudo.innerHTML = `
+      <span class="meu-desempenho-pos">${posicao + 1}º</span>
+      <span class="meu-desempenho-nome">${meuRegistro.nome}</span>
+      <span class="meu-desempenho-info">${meuRegistro.contagem} ${rotuloAcertos}</span>
+    `;
+  }
+
+  let ultimaChamadaRanking = 0; 
+
+  async function atualizarRanking() {
+    const painel = document.getElementById('listaRanking');
+    if (!painel) return null;
+    const indexAba = abaAtual;
+    const idDestaChamada = ++ultimaChamadaRanking;
+
+    const ranking = await obterRankingRemoto(indexAba);
+
+    if (idDestaChamada !== ultimaChamadaRanking) return null; 
+    if (abaAtual !== indexAba) return null; 
+
+    if (ranking === null) {
+      atualizarDiagnostico(`FALHA na leitura do ranking global (aba ${indexAba})`);
+      return false;
+    }
+
+    atualizarDiagnostico(`OK — lido do ranking global (aba ${indexAba})`);
+    renderizarRanking(ranking);
+    return true;
+  }
+
+   let intervaloAtualPolling = 8000;
+  const INTERVALO_MIN_POLLING = 8000;
+  const INTERVALO_MAX_POLLING = 64000;
+
+  async function cicloPollingRanking() {
+    const simuladorVisivel = document.getElementById('telaSimulador') &&
+      getComputedStyle(document.getElementById('telaSimulador')).display !== 'none';
+
+    if (simuladorVisivel) {
+      const sucesso = await atualizarRanking();
+      if (sucesso === true) {
+        intervaloAtualPolling = INTERVALO_MIN_POLLING;
+      } else if (sucesso === false) {
+        intervaloAtualPolling = Math.min(intervaloAtualPolling * 2, INTERVALO_MAX_POLLING); 
+      }
+     
+    }
+
+    setTimeout(cicloPollingRanking, intervaloAtualPolling);
+  }
+  setTimeout(cicloPollingRanking, intervaloAtualPolling);
+
+  let _toastTimer = null;
+  function mostrarNotificacao(mensagem, tipo = 'success') {
+    const ehErro = (tipo === 'error');
+
+    const toast = document.getElementById('toastAviso');
+    if (toast) {
+      toast.textContent = mensagem;
+      toast.classList.toggle('toast-error', ehErro);
+      toast.classList.add('show');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    const telaAuthEl = document.getElementById('telaAuth');
+    const msgEl = document.getElementById('authMensagem');
+    if (msgEl && telaAuthEl && getComputedStyle(telaAuthEl).display !== 'none') {
+      msgEl.textContent = mensagem;
+      msgEl.className = 'auth-msg show ' + (ehErro ? 'error' : 'success');
+      try { msgEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+    }
+  }
+
+  function limparMensagemAuth() {
+    const msgEl = document.getElementById('authMensagem');
+    if (msgEl) { msgEl.textContent = ''; msgEl.className = 'auth-msg'; }
+  }
+
+   function gerarHashFallback(senha) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < senha.length; i++) {
+      const ch = senha.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  async function gerarHashSenha(senha) {
+    const temCryptoSubtle = window.isSecureContext && window.crypto && window.crypto.subtle;
+
+    if (!temCryptoSubtle) {
+         if (!window._avisoCryptoMostrado) {
+        window._avisoCryptoMostrado = true;
+        console.warn('crypto.subtle indisponível (contexto não seguro / file://). Usando hash de fallback.');
+      }
+      return 'fb:' + gerarHashFallback(senha);
+    }
+
+    const msgUint8 = new TextEncoder().encode(senha);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function sanitizarChaveEmail(email) {
+    return email.trim().toLowerCase().replace(/[\.\#\$\[\]]/g, "_");
+  }
+
+  function comTimeout(promessa, ms) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { const e = new Error('timeout'); e.code = 'timeout'; reject(e); }, ms);
+      promessa.then(v => { clearTimeout(t); resolve(v); }, er => { clearTimeout(t); reject(er); });
+    });
+  }
+
+  async function obterUsuarioFirebase(email) {
+    const chave = sanitizarChaveEmail(email || '');
+    if (!chave) return null;
+    const snapshot = await comTimeout(db.ref(`usuarios/${chave}`).once('value'), 12000);
+    return snapshot.exists() ? snapshot.val() : null;
+  }
+
+  async function salvarUsuarioFirebase(email, usuarioObjeto) {
+    await comTimeout(db.ref(`usuarios/${sanitizarChaveEmail(email)}`).set(usuarioObjeto), 12000);
+  }
+
+  function toggleModoNoturno() {
+    document.body.classList.toggle('dark-mode');
+    document.getElementById('btnModeToggle').innerText = document.body.classList.contains('dark-mode') ? "Modo Light" : "Modo Dark";
+  }
+
+  function definirModoAuth(modo) {
+    modoAtual = modo;
+    const tabCadastro = document.getElementById('tabCadastro');
+    const tabEntrada = document.getElementById('tabEntrada');
+    const formTitle = document.getElementById('formTitle');
+    const formSubtitle = document.getElementById('formSubtitle');
+    const btnAction = document.getElementById('btnAction');
+    const btnEsqueceu = document.getElementById('btnEsqueceuSenha');
+    const btnVoltar = document.getElementById('btnVoltar');
+    const authTabsArea = document.getElementById('authTabsArea');
+    
+    const groupName = document.getElementById('groupName');
+    const groupEmail = document.getElementById('groupEmail');
+    const groupPass = document.getElementById('groupPass');
+    const groupConfirmPass = document.getElementById('groupConfirmPass');
+    const lblPass = document.getElementById('lblPass');
+    
+    document.querySelectorAll('.form-group').forEach(g => g.classList.remove('success', 'error'));
+    limparMensagemAuth();
+    const passEl = document.getElementById('regPass');
+    if (passEl) passEl.setAttribute('autocomplete', modo === 'entrada' ? 'current-password' : 'new-password');
+
+    if (modo === 'cadastro') {
+      authTabsArea.style.display = "flex";
+      tabCadastro.classList.add('active');
+      tabEntrada.classList.remove('active');
+      formTitle.innerText = "Cadastro de Acesso";
+      formSubtitle.innerText = "Crie suas credenciais para o primeiro acesso ao painel";
+      btnAction.innerText = "Cadastrar e Entrar";
+      btnEsqueceu.style.display = "none";
+      btnVoltar.style.display = "none";
+      lblPass.innerText = "Senha de Acesso";
+      
+      groupName.style.display = "block";
+      groupEmail.style.display = "block";
+      groupPass.style.display = "block";
+      groupConfirmPass.style.display = "none";
+    } else if (modo === 'entrada') {
+      authTabsArea.style.display = "flex";
+      tabCadastro.classList.remove('active');
+      tabEntrada.classList.add('active');
+      formTitle.innerText = "Entrada / Login";
+      formSubtitle.innerText = "Insira os dados da conta cadastrada para aceder ao painel";
+      btnAction.innerText = "Validar e Entrar";
+      btnEsqueceu.style.display = "block";
+      btnVoltar.style.display = "none";
+      lblPass.innerText = "Senha de Acesso";
+      
+      groupName.style.display = "none";
+      groupEmail.style.display = "block";
+      groupPass.style.display = "block";
+      groupConfirmPass.style.display = "none";
+    } else if (modo === 'recuperacao') {
+      authTabsArea.style.display = "none";
+      formTitle.innerText = "Recuperar Senha";
+      formSubtitle.innerText = "Valide as informações cruzadas e confirme sua nova senha de acesso";
+      btnAction.innerText = "Verificar e Redefinir Senha";
+      btnEsqueceu.style.display = "none";
+      btnVoltar.style.display = "block";
+      lblPass.innerText = "Nova Senha";
+      
+      groupName.style.display = "none";
+      groupEmail.style.display = "block";
+      groupPass.style.display = "block";
+      groupConfirmPass.style.display = "block";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const nameInput = document.getElementById('regName');
+    const emailInput = document.getElementById('regEmail');
+    const passInput = document.getElementById('regPass');
+    const confirmPassInput = document.getElementById('regConfirmPass');
+
+    if(nameInput) nameInput.addEventListener('input', () => validarCampoIndividual('regName'));
+    if(passInput) passInput.addEventListener('input', () => {
+      validarCampoIndividual('regPass');
+      if(modoAtual === 'recuperacao') validarCampoIndividual('regConfirmPass');
+    });
+    if(confirmPassInput) confirmPassInput.addEventListener('input', () => validarCampoIndividual('regConfirmPass'));
+    if(emailInput) emailInput.addEventListener('input', () => validarCampoIndividual('regEmail'));
+
+    definirModoAuth('entrada');
+  });
+
+  function validarCampoIndividual(idCampo, marcarVazioComoErro = false) {
+    const input = document.getElementById(idCampo);
+    if (!input) return false;
+    const grupo = input.closest('.form-group');
+    let valido = true;
+
+    if (modoAtual === 'cadastro') {
+      if (idCampo === 'regName') {
+        valido = input.value.trim().split(/\s+/).length >= 2 && input.value.trim().length >= 4;
+        } else if (idCampo === 'regEmail') {
+        const emailVal = input.value.trim().toLowerCase();
+        valido = emailVal.endsWith('ifpb.edu.br') && emailVal.includes('@');
+      } else if (idCampo === 'regPass') {
+        valido = input.value.length >= 6;
+      }
+    } else if (modoAtual === 'entrada') {
+      if (idCampo === 'regEmail') {
+        const emailVal = input.value.trim().toLowerCase();
+        valido = emailVal.includes('@') && emailVal.length > 3;
+      } else if (idCampo === 'regPass') {
+        valido = input.value.length >= 6;
+      }
+    } else if (modoAtual === 'recuperacao') {
+      if (idCampo === 'regEmail') {
+        const emailVal = input.value.trim().toLowerCase();
+        valido = emailVal.includes('@') && emailVal.length > 3;
+      } else if (idCampo === 'regPass') {
+        valido = input.value.length >= 6;
+      } else if (idCampo === 'regConfirmPass') {
+        const primaryPass = document.getElementById('regPass').value;
+        valido = (input.value === primaryPass && primaryPass.length >= 6);
+      }
+    }
+
+    if (valido && input.value.trim() !== "") {
+      grupo.classList.remove('error');
+      grupo.classList.add('success');
+      return true;
+    } else if (input.value.trim() !== "" || marcarVazioComoErro) {
+      grupo.classList.remove('success');
+      grupo.classList.add('error');
+      return false;
+    }
+    
+    grupo.classList.remove('success', 'error');
+    return false;
+  }
+
+  function traduzirErroAuth(erro) {
+    const msg = String((erro && erro.message) ? erro.message : erro);
+    const codigo = String((erro && erro.code) ? erro.code : '');
+    if (codigo === 'timeout') return "O servidor não respondeu. Verifique sua internet e tente novamente.";
+    if (/permission[_ ]denied/i.test(msg) || /permission/i.test(codigo)) return "O servidor recusou a operação (permissão negada). Avise o administrador do simulador.";
+    if (/(firebase|db) is not defined|can't find variable: (firebase|db)/i.test(msg)) return "Não foi possível conectar ao servidor (Firebase não carregou). Verifique a internet ou bloqueadores de conteúdo do navegador.";
+    return "Ocorreu um erro inesperado ao processar. Detalhe: " + msg;
+  }
+
+  let autenticando = false;
+  async function processarAutenticacao(e) {
+    e.preventDefault();
+    if (autenticando) return;
+    autenticando = true;
+    const btn = document.getElementById('btnAction');
+    const textoOriginal = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Aguarde…'; }
+    limparMensagemAuth();
+    try {
+      await processarAutenticacaoInterno();
+    } catch (erro) {
+      console.error('Falha no fluxo de autenticação:', erro);
+      mostrarNotificacao(traduzirErroAuth(erro), "error");
+    } finally {
+      autenticando = false;
+      if (btn) {
+        btn.disabled = false;
+        if (btn.textContent === 'Aguarde…') btn.textContent = textoOriginal;
+      }
+    }
+  }
+
+  async function processarAutenticacaoInterno() {
+    if (modoAtual === 'cadastro') {
+      const isNameValid = validarCampoIndividual('regName', true);
+      const isEmailValid = validarCampoIndividual('regEmail', true);
+      const isPassValid = validarCampoIndividual('regPass', true);
+
+      if (!isNameValid) { mostrarNotificacao("Digite seu nome completo (nome e sobrenome).", "error"); return; }
+      if (!isEmailValid) { mostrarNotificacao("Use seu e-mail institucional (terminado em ifpb.edu.br).", "error"); return; }
+      if (!isPassValid) { mostrarNotificacao("A senha precisa ter pelo menos 6 caracteres.", "error"); return; }
+
+      const emailKey = document.getElementById('regEmail').value.trim().toLowerCase();
+
+      const usuarioExistente = await obterUsuarioFirebase(emailKey);
+      if (usuarioExistente) {
+        mostrarNotificacao("Este e-mail institucional já se encontra cadastrado!", "error");
+        return;
+      }
+
+      const senhaSeguraHash = await gerarHashSenha(document.getElementById('regPass').value);
+
+      const novoUsuario = {
+        name: document.getElementById('regName').value.trim().replace(/\s+/g, ' '),
+        passHash: senhaSeguraHash
+      };
+
+      await salvarUsuarioFirebase(emailKey, novoUsuario);
+
+      document.getElementById('regEmail').value = "";
+      document.getElementById('regPass').value = "";
+      
+      mostrarNotificacao("Cadastro efetuado com sucesso! Redirecionando...");
+      setTimeout(() => definirModoAuth('entrada'), 1200);
+      
+    } else if (modoAtual === 'entrada') {
+      const emailDigitado = document.getElementById('regEmail').value.trim().toLowerCase();
+      const senhaDigitada = document.getElementById('regPass').value;
+
+      if (!emailDigitado || !senhaDigitada) {
+        mostrarNotificacao("Preencha o e-mail e a senha.", "error");
+        return;
+      }
+
+      const userObj = await obterUsuarioFirebase(emailDigitado);
+
+      if (!userObj) {
+        mostrarNotificacao("E-mail ou senha incorretos.", "error");
+        document.getElementById('groupEmail').classList.remove('success');
+        document.getElementById('groupEmail').classList.add('error');
+        return;
+      }
+
+      const hashDigitado = await gerarHashSenha(senhaDigitada);
+      if (hashDigitado !== userObj.passHash) {
+        mostrarNotificacao("E-mail ou senha incorretos.", "error");
+        document.getElementById('groupPass').classList.remove('success');
+        document.getElementById('groupPass').classList.add('error');
+        return;
+      }
+
+      usuarioLogado = { nome: userObj.name, email: emailDigitado };
+
+      calcQueue = ""; displayQueue = ""; if (typeof calcResetAbs === "function") calcResetAbs();
+      const calcDisplayEl = document.getElementById('calcDisplay');
+      const calcHistoryEl = document.getElementById('calcHistory');
+      if (calcDisplayEl) calcDisplayEl.innerText = "0";
+      if (calcHistoryEl) calcHistoryEl.innerText = "";
+
+      document.getElementById('telaAuth').style.display = 'none';
+      document.getElementById('telaSimulador').style.display = 'block';
+      mudarAba(0);
+      inicializarMecanicaResize2D();
+      window.scrollTo(0, 0);
+      
+    } else if (modoAtual === 'recuperacao') {
+      const emailDigitado = document.getElementById('regEmail').value.trim().toLowerCase();
+      const isEmailValid = validarCampoIndividual('regEmail', true);
+      const isPassValid = validarCampoIndividual('regPass', true);
+      const isConfirmValid = validarCampoIndividual('regConfirmPass', true);
+
+      const usuarioExistente = await obterUsuarioFirebase(emailDigitado);
+
+      if (!isEmailValid || !isPassValid || !isConfirmValid || !usuarioExistente) {
+        mostrarNotificacao("Dados informados não coincidem ou são inválidos.", "error");
+        return;
+      }
+
+      const novaSenhaHash = await gerarHashSenha(document.getElementById('regPass').value);
+      usuarioExistente.passHash = novaSenhaHash;
+      await salvarUsuarioFirebase(emailDigitado, usuarioExistente);
+      
+      mostrarNotificacao("Senha atualizada com sucesso!");
+      
+      document.getElementById('regEmail').value = "";
+      document.getElementById('regPass').value = "";
+      document.getElementById('regConfirmPass').value = "";
+      setTimeout(() => definirModoAuth('entrada'), 1200);
+    }
+  }
+
+
+
+  let abaAtual = 0; let ex = {}; let respondido = false;
+  function truncar(valor, casas) {
+    const fator = Math.pow(10, casas);
+    const truncado = Math.trunc(valor * fator) / fator;
+    return parseFloat(truncado.toFixed(casas));
+  }
+
+   const avisoDesistenciaHTML = `<div class="aviso-desistencia">Atenção: se você clicar em "Resolução Do Exercício" em vez de responder, isso será contabilizado como uma <strong>desistência</strong> deste exercício no seu placar.</div>`;
+  let enunciadoHTML = "";
+
+    const condicoesTubo = [
+    { nome: "Novo", desgaste: 0 },
+    { nome: "Premium", desgaste: 0.20 },
+    { nome: "Classe 2", desgaste: 0.30 }
+  ];
+  const placaresPorExercicio = { 
+    0: {certos:0, errados:0, desistencias:0}, 1: {certos:0, errados:0, desistencias:0}, 
+    2: {certos:0, errados:0, desistencias:0}, 3: {certos:0, errados:0, desistencias:0}, 
+    4: {certos:0, errados:0, desistencias:0}, 5: {certos:0, errados:0, desistencias:0},
+    6: {certos:0, errados:0, desistencias:0}, 7: {certos:0, errados:0, desistencias:0},
+    8: {certos:0, errados:0, desistencias:0}, 9: {certos:0, errados:0, desistencias:0},
+    10: {certos:0, errados:0, desistencias:0}, 11: {certos:0, errados:0, desistencias:0},
+    12: {certos:0, errados:0, desistencias:0}, 13: {certos:0, errados:0, desistencias:0},
+    14: {certos:0, errados:0, desistencias:0}, 15: {certos:0, errados:0, desistencias:0},
+    16: {certos:0, errados:0, desistencias:0}, 17: {certos:0, errados:0, desistencias:0},
+    18: {certos:0, errados:0, desistencias:0}
+  };
+
+   const geoDatabase = [
+  { pais: "Brasil", estado: "Rio de Janeiro", bacias: ["Bacia de Santos", "Bacia de Campos"] },
+  { pais: "Brasil", estado: "São Paulo", bacias: ["Bacia de Santos"] },
+  { pais: "Brasil", estado: "Espírito Santo", bacias: ["Bacia do Espírito Santo"] },
+  { pais: "Estados Unidos", estado: "Texas", bacias: ["Bacia Permiana"] },
+  { pais: "Estados Unidos", estado: "Novo México", bacias: ["Bacia Permiana"] },
+  { pais: "Estados Unidos", estado: "Dakota do Norte", bacias: ["Bacia de Williston"] },
+  { pais: "Angola", estado: "Cabinda", bacias: ["Bacia do Baixo Congo"] },
+  { pais: "Noruega", estado: "Rogaland", bacias: ["Bacia do Mar do Norte"] },
+  { pais: "Arábia Saudita", estado: "Província Oriental", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Rússia", estado: "Khanty-Mansi", bacias: ["Bacia da Sibéria Ocidental"] },
+  { pais: "Rússia", estado: "Yamalo-Nenets", bacias: ["Bacia da Sibéria Ocidental"] },
+  { pais: "Rússia", estado: "Tartaristão", bacias: ["Bacia Volga-Urais"] },
+  { pais: "Canadá", estado: "Alberta", bacias: ["Bacia Sedimentar do Oeste Canadense"] },
+  { pais: "Canadá", estado: "Saskatchewan", bacias: ["Bacia Sedimentar do Oeste Canadense"] },
+  { pais: "Canadá", estado: "Terra Nova e Labrador", bacias: ["Bacia de Jeanne d'Arc"] },
+  { pais: "Iraque", estado: "Basra", bacias: ["Bacia da Mesopotâmia"] },
+  { pais: "Iraque", estado: "Maysan", bacias: ["Bacia da Mesopotâmia"] },
+  { pais: "Iraque", estado: "Kirkuk", bacias: ["Bacia de Zagros"] },
+  { pais: "China", estado: "Heilongjiang", bacias: ["Bacia de Songliao"] },
+  { pais: "China", estado: "Shandong", bacias: ["Bacia de Bohai Bay"] },
+  { pais: "China", estado: "Xinjiang", bacias: ["Bacia de Tarim"] },
+  { pais: "Emirados Árabes Unidos", estado: "Abu Dhabi", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Emirados Árabes Unidos", estado: "Dubai", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Emirados Árabes Unidos", estado: "Sharjah", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Irã", estado: "Khuzestão", bacias: ["Bacia de Zagros"] },
+  { pais: "Irã", estado: "Bushehr", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Irã", estado: "Hormozgan", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Kuwait", estado: "Al Ahmadi", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Kuwait", estado: "Al Jahra", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Brasil", estado: "Bahia", bacias: ["Bacia do Recôncavo", "Bacia de Camamu"] },
+  { pais: "Brasil", estado: "Sergipe", bacias: ["Bacia de Sergipe-Alagoas"] },
+  { pais: "Brasil", estado: "Alagoas", bacias: ["Bacia de Sergipe-Alagoas"] },
+  { pais: "Brasil", estado: "Rio Grande do Norte", bacias: ["Bacia Potiguar"] },
+  { pais: "Brasil", estado: "Ceará", bacias: ["Bacia Ceará"] },
+  { pais: "Brasil", estado: "Maranhão", bacias: ["Bacia do Parnaíba"] },
+  { pais: "Brasil", estado: "Amazonas", bacias: ["Bacia do Solimões", "Bacia do Amazonas"] },
+  { pais: "Estados Unidos", estado: "Luisiana", bacias: ["Bacia do Golfo do México"] },
+  { pais: "Estados Unidos", estado: "Alasca", bacias: ["Bacia de North Slope"] },
+  { pais: "Estados Unidos", estado: "Oklahoma", bacias: ["Bacia de Anadarko"] },
+  { pais: "Estados Unidos", estado: "Wyoming", bacias: ["Bacia de Powder River"] },
+  { pais: "Estados Unidos", estado: "Colorado", bacias: ["Bacia de Denver-Julesburg"] },
+  { pais: "Estados Unidos", estado: "Pensilvânia", bacias: ["Bacia dos Apalaches"] },
+  { pais: "Estados Unidos", estado: "Califórnia", bacias: ["Bacia de San Joaquin"] },
+  { pais: "México", estado: "Veracruz", bacias: ["Bacia de Tampico-Misantla"] },
+  { pais: "México", estado: "Tabasco", bacias: ["Bacia de Sureste"] },
+  { pais: "México", estado: "Tamaulipas", bacias: ["Bacia de Burgos"] },
+  { pais: "Colômbia", estado: "Meta", bacias: ["Bacia dos Llanos"] },
+  { pais: "Colômbia", estado: "Santander", bacias: ["Bacia do Médio Magdalena"] },
+  { pais: "Argentina", estado: "Neuquén", bacias: ["Bacia de Neuquén"] },
+  { pais: "Argentina", estado: "Chubut", bacias: ["Bacia do Golfo San Jorge"] },
+  { pais: "Argentina", estado: "Santa Cruz", bacias: ["Bacia Austral"] },
+  { pais: "Venezuela", estado: "Zulia", bacias: ["Bacia de Maracaibo"] },
+  { pais: "Venezuela", estado: "Monagas", bacias: ["Bacia Oriental"] },
+  { pais: "Noruega", estado: "Møre og Romsdal", bacias: ["Bacia do Mar da Noruega"] },
+  { pais: "Reino Unido", estado: "Escócia", bacias: ["Bacia do Mar do Norte"] },
+  { pais: "Argélia", estado: "Ouargla", bacias: ["Bacia de Berkine"] },
+  { pais: "Argélia", estado: "Illizi", bacias: ["Bacia de Illizi"] },
+  { pais: "Nigéria", estado: "Rivers", bacias: ["Bacia do Delta do Níger"] },
+  { pais: "Nigéria", estado: "Delta", bacias: ["Bacia do Delta do Níger"] },
+  { pais: "África do Sul", estado: "Cabo Ocidental", bacias: ["Bacia de Outeniqua"] },
+  { pais: "Egito", estado: "Matrouh", bacias: ["Bacia do Deserto Ocidental"] },
+  { pais: "Rússia", estado: "Sua de Sakhalin", bacias: ["Bacia de Okhotsk"] },
+  { pais: "Rússia", estado: "República de Komi", bacias: ["Bacia Timan-Pechora"] },
+  { pais: "Cazaquistão", estado: "Atyrau", bacias: ["Bacia Pré-Caspiana"] },
+  { pais: "Qatar", estado: "Doha", bacias: ["Bacia do Golfo Pérsico"] },
+  { pais: "Omã", estado: "Dhofar", bacias: ["Bacia de Oman"] },
+  { pais: "Índia", estado: "Gujarat", bacias: ["Bacia de Cambay"] },
+  { pais: "Índia", estado: "Assam", bacias: ["Bacia de Assam"] },
+  { pais: "Índia", estado: "Maharashtra", bacias: ["Bacia de Mumbai Offshore"] },
+  { pais: "China", estado: "Shaanxi", bacias: ["Bacia de Ordos"] },
+  { pais: "China", estado: "Sichuan", bacias: ["Bacia de Sichuan"] },
+  { pais: "Indonésia", estado: "Riau", bacias: ["Bacia do Centro de Sumatra"] },
+  { pais: "Indonésia", estado: "Kalimantan Oriental", bacias: ["Bacia de Kutei"] },
+  { pais: "Malásia", estado: "Sarawak", bacias: ["Bacia do Mar da China Meridional"] },
+  { pais: "Austrália", estado: "Austrália Ocidental", bacias: ["Bacia de Carnarvon"] },
+  { pais: "Austrália", estado: "Queensland", bacias: ["Bacia de Surat"] },
+  { pais: "Austrália", estado: "Vitória", bacias: ["Bacia de Gippsland"] },
+  { pais: "Austrália", estado: "Território do Norte", bacias: ["Bacia de Bonaparte"] },
+  { pais: "Brasil", estado: "Piauí", bacias: ["Bacia do Parnaíba"] },
+  { pais: "Brasil", estado: "Acre", bacias: ["Bacia do Acre"] },
+  { pais: "Brasil", estado: "Pará", bacias: ["Bacia do Pará-Maranhão", "Bacia da Foz do Amazonas"] },
+  { pais: "Brasil", estado: "Amapá", bacias: ["Bacia da Foz do Amazonas"] },
+  { pais: "Brasil", estado: "Mato Grosso do Sul", bacias: ["Bacia do Paraná"] },
+  { pais: "Estados Unidos", estado: "Ohio", bacias: ["Bacia dos Apalaches"] },
+  { pais: "Estados Unidos", estado: "Virgínia Ocidental", bacias: ["Bacia dos Apalaches"] },
+  { pais: "Estados Unidos", estado: "Utah", bacias: ["Bacia de Uinta"] },
+  { pais: "Estados Unidos", estado: "Montana", bacias: ["Bacia de Williston"] },
+  { pais: "Estados Unidos", estado: "Arcansas", bacias: ["Bacia de Arkoma"] },
+  { pais: "Estados Unidos", estado: "Mississippi", bacias: ["Bacia do Golfo Ocidental"] },
+  { pais: "Canadá", estado: "Colúmbia Britânica", bacias: ["Bacia Sedimentar do Oeste Canadense"] },
+  { pais: "Canadá", estado: "Manitoba", bacias: ["Bacia de Williston"] },
+  { pais: "Canadá", estado: "Territórios do Noroeste", bacias: ["Bacia do Vale do Mackenzie"] },
+  { pais: "México", estado: "Campeche", bacias: ["Bacia de Campeche-Sian Ka'an"] },
+  { pais: "México", estado: "Coahuila", bacias: ["Bacia de Sabinas"] },
+  { pais: "Bolívia", estado: "Santa Cruz", bacias: ["Bacia Subandina Sul"] },
+  { pais: "Bolívia", estado: "Tarija", bacias: ["Bacia Subandina Sul"] },
+  { pais: "Peru", estado: "Loreto", bacias: ["Bacia de Marañón"] },
+  { pais: "Peru", estado: "Piura", bacias: ["Bacia de Talara"] },
+  { pais: "Equador", estado: "Orellana", bacias: ["Bacia do Oriente"] },
+  { pais: "Equador", estado: "Sucumbíos", bacias: ["Bacia do Oriente"] },
+  { pais: "Guiana", estado: "Demerara-Mahaica", bacias: ["Bacia Guiana-Suriname"] },
+  { pais: "Suriname", estado: "Sipaliwini", bacias: ["Bacia Guiana-Suriname"] },
+  { pais: "Reino Unido", estado: "Inglaterra", bacias: ["Bacia de Wessex", "Bacia de East Midlands"] },
+  { pais: "Países Baixos", estado: "Groningen", bacias: ["Bacia do Sul do Mar do Norte"] },
+  { pais: "Itália", estado: "Basilicata", bacias: ["Bacia de Bradano"] },
+  { pais: "Romênia", estado: "Prahova", bacias: ["Bacia Daciana"] },
+  { pais: "Angola", estado: "Zaire", bacias: ["Bacia do Baixo Congo"] },
+  { pais: "Angola", estado: "Luanda", bacias: ["Bacia do Cuanza"] },
+  { pais: "Gabão", estado: "Ogooué-Maritime", bacias: ["Bacia do Gabão"] },
+  { pais: "Guiné Equatorial", estado: "Bioko Norte", bacias: ["Bacia de Douala-Rio Muni"] },
+  { pais: "República do Congo", estado: "Kouilou", bacias: ["Bacia de Boscobel-Congo Coastal"] },
+  { pais: "Líbia", estado: "Wahat", bacias: ["Bacia de Sirte"] },
+  { pais: "Líbia", estado: "Murzuq", bacias: ["Bacia de Murzuq"] },
+  { pais: "Tunísia", estado: "Tataouine", bacias: ["Bacia de Ghadames"] },
+  { pais: "Azerbaijão", estado: "Baku", bacias: ["Bacia do Sul do Cássio"] },
+  { pais: "Turcomenistão", estado: "Balkan", bacias: ["Bacia do Sul do Cássio"] },
+  { pais: "Uzbequistão", estado: "Bukhara", bacias: ["Bacia Amu-Darya"] },
+  { pais: "Vietnã", estado: "Bà Rịa-Vũng Tàu", bacias: ["Bacia de Cuu Long"] },
+  { pais: "Tailândia", estado: "Kamphaeng Phet", bacias: ["Bacia de Phitsanulok"] },
+  { pais: "Austrália", estado: "Austrália do Sul", bacias: ["Bacia de Cooper"] },
+  { pais: "Nova Zelândia", estado: "Taranaki", bacias: ["Bacia de Taranaki"] },
+  { pais: "China", estado: "Tianjin", bacias: ["Bacia de Bohai Bay"] },
+  { pais: "China", estado: "Qinghai", bacias: ["Bacia de Qaidam"] },
+  { pais: "Colômbia", estado: "Casanare", bacias: ["Bacia dos Llanos"] },
+  { pais: "Colômbia", estado: "Huila", bacias: ["Bacia do Alto Magdalena"] },
+  { pais: "Argélia", estado: "Adrar", bacias: ["Bacia de Reggane"] },
+  { pais: "Argélia", estado: "Tindouf", bacias: ["Bacia de Tindouf"] }
+]; 
+
+const nomesMasc = ["Adriano", "Alan", "Alexandre", "André", "Anthony", "Antonio", "Arthur", "Bernardo", "Breno", "Bruno",
+  "Caio", "Cauã", "Daniel", "Danilo", "Davi", "Diego", "Diogo", "Eduardo", "Emanuel", "Enzo",
+  "Erick", "Fábio", "Felipe", "Fernando", "Francisco", "Gabriel", "Gael", "Guilherme", "Gustavo", "Heitor",
+  "Henrique", "Igor", "Isaac", "Ismael", "João", "Joaquim", "Juliano", "Júlio", "Kaique", "Leandro",
+  "Leonardo", "Lorenzo", "Luan", "Lucas", "Lucca", "Luis", "Luiz", "Marcelo", "Marcio", "Marcos",
+  "Mateus", "Matheus", "Matias", "Mauricio", "Miguel", "Murilo", "Natan", "Nicolas", "Noah", "Otávio",
+  "Pablo", "Pedro", "Rafael", "Raul", "Renan", "Renato", "Ricardo", "Roberto", "Rodrigo", "Ruan",
+  "Samuel", "Sergio", "Theo", "Thiago", "Thomas", "Tiago", "Tomas", "Vinicius", "Vitor", "Vitor Hugo",
+  "Wagner", "Yuri", "Yago", "Alex", "Augusto", "Benício", "Carlos", "Cássio", "César", "Denis",
+  "Douglas", "Érico", "Giovanni", "Hugo", "Jonas", "Mário", "Nelson", "Paulo", "William", "Yuri"];
+  const nomesFem = ["Adriana", "Aline", "Amanda", "Ana", "Andressa", "Antônia", "Bárbara", "Beatriz", "Bianca", "Bruna",
+  "Camila", "Carla", "Carolina", "Catarina", "Cecília", "Clara", "Clarice", "Daniela", "Débora", "Eduarda",
+  "Elisa", "Ellen", "Emanuelle", "Emily", "Evelyn", "Fabiana", "Fernanda", "Flávia", "Gabriela", "Gabrielly",
+  "Giovanna", "Giulia", "Helena", "Heloísa", "Isabela", "Isabelle", "Isadora", "Jéssica", "Giovana", "Joana",
+  "Júlia", "Juliana", "Lara", "Larissa", "Laura", "Lavinía", "Letícia", "Lívia", "Lorena", "Luana",
+  "Luara", "Luísa", "Luiza", "Luna", "Manuela", "Marcela", "Maria", "Maria Alice", "Maria Clara", "Maria Eduarda",
+  "Maria Luiza", "Mariana", "Marina", "Marta", "Maya", "Milly", "Mirella", "Nádia", "Natália", "Nathalia",
+  "Nicole", "Olivia", "Paloma", "Patricia", "Paula", "Pietra", "Priscila", "Rafaela", "Rebeca", "Renata",
+  "Rita", "Roberta", "Sabrina", "Samara", "Sarah", "Sophia", "Sophie", "Stefany", "Stella", "Suellen",
+  "Tainá", "Taís", "Tainara", "Tatiane", "Thaís", "Valentina", "Vanessa", "Verônica", "Vitória", "Yasmin"];
+
+   const sobrenomes1 = [
+  "Silva", "Santos", "Oliveira", "Souza", "Rodrigues", "Ferreira", "Almeida", "Barbosa", "Cardoso", "Costa",
+  "Dias", "Gomes", "Lima", "Martins", "Nascimento", "Pereira", "Ribeiro", "Rocha", "Teixeira", "Vieira",
+  "Carvalho", "Cavalcanti", "Moreira", "Machado", "Marques", "Soares", "Abreu", "Aguiar", "Albuquerque", "Amaral",
+  "Andrade", "Antunes", "Araújo", "Assis", "Ávila", "Azevedo", "Barreto", "Barros", "Batista", "Borges",
+  "Botelho", "Braga", "Branco", "Brandão", "Brito", "Bueno", "Cabral", "Caldeira", "Camargo", "Campos",
+  "Caputo", "Carneiro", "Castro", "Chaves", "Coelho", "Cordeiro", "Correia", "Coutinho", "Couto", "Cruz",
+  "Cunha", "Dantas", "Delgado", "Diniz", "Duarte", "Fagundes", "Farias", "Fernandes", "Figueiredo", "Fonseca",
+  "Franco", "Freitas", "Galvão", "Garcia", "Godoy", "Goulart", "Guedes", "Guimarães", "Lacerda", "Leal",
+  "Lemos", "Lins", "Lopes", "Macedo", "Magalhães", "Maia", "Medeiros", "Melo", "Mendes", "Mendonça",
+  "Meneses", "Mesquita", "Miranda", "Moraes", "Morais", "Moreno", "Muniz", "Neves", "Nogueira", "Nunes"
+];
+
+const sobrenomes2 = [ "Aragão", "Pinto", "Prado", "Ramos", "Santana", "Tavares", "Vasconcelos", "Pinheiro", "Padilha", "Paiva",
+  "Paixão", "Paiva", "Pacheco", "Palhares", "Paranhos", "Paschoal", "Passos", "Paz", "Pedrosa", "Peixoto",
+  "Pena", "Penedo", "Penteado", "Peralta", "Peres", "Pessoa", "Pinho", "Pires", "Portela", "Porto",
+  "Portugal", "Prates", "Proença", "Prudente", "Quadros", "Quaresma", "Queiroz", "Quintana", "Rabelo", "Ramalho",
+  "Ramires", "Rangel", "Rebelo", "Resende", "Reis", "Rios", "Rizzotto", "Sá", "Sampaio", "Sanches",
+  "Sandoval", "Santacruz", "Santiago", "Saraiva", "Saramago", "Siqueira", "Valente", "Vargas", "Vasques", "Vaz",
+  "Veiga", "Veloso", "Viana", "Vidal", "Vilela", "Xavier", "Zamboni", "Agostinho", "Alves", "Amorim",
+  "Arantes", "Azevedo", "Bicalho", "Brum", "Bueno", "Caetano", "Caldeira", "Campelo", "Canto", "Cardim",
+  "Carraro", "Cascais", "Castelo", "Cerqueira", "Cipriano", "Couto", "Dutra", "Faria", "Felício", "Fidelis",
+  "Frota", "Gimenez", "Giroto", "Guerra", "Guzman", "Henriques", "Jardim", "Lara", "Lopes", "Lourenço"
+]; const funcoesMasc = ["o Engenheiro de Perfuração", "o Supervisor de Operações", "o Sondador Principal", "o Engenheiro de Fluidos", "o Geólogo de Poço", "o Engenheiro de Produção", "o Químico de Petróleo", "o Químico de Fluidos"];
+  const funcoesFem = ["a Engenheira de Perfuração", "a Supervisora de Operações", "a Sondadora Principal", "a Engenheira de Fluidos", "a Geóloga de Poço", "a Engenheira de Produção", "a Química de Petróleo", "a Química de Fluidos"];
+  
+   function toggleModoNoturno() {
+    document.body.classList.toggle('dark-mode');
+    document.getElementById('btnModeToggle').innerText = document.body.classList.contains('dark-mode') ? "Modo Light" : "Modo Dark";
+  }
+
+ function mudarAba(index) {
+  abaAtual = index;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+  document.getElementById('area-resposta').style.display = 'none';
+  
+    historicoDiagnostico = [];
+  const elDiag = document.getElementById('diagnosticoRanking');
+  if(elDiag) elDiag.innerHTML = "";
+  
+  atualizarVisualPlacar();
+  gerarExercicio();
+  atualizarRanking();
+}
+  function atualizarVisualPlacar() {
+    const p = placaresPorExercicio[abaAtual];
+    document.getElementById('ptsCertos').innerText = p.certos;
+    document.getElementById('ptsErrados').innerText = p.errados;
+    document.getElementById('ptsDesist').innerText = p.desistencias;
+  }
+
+  function gerarDataExataAleatoria() {
+    const minTimestamp = new Date("1998-01-01T00:00:00").getTime();
+    const maxTimestamp = new Date("2026-05-20T23:59:59").getTime();
+    const randomTimestamp = Math.floor(Math.random() * (maxTimestamp - minTimestamp + 1)) + minTimestamp;
+    const dataSorteada = new Date(randomTimestamp);
+    const dia = String(dataSorteada.getDate()).padStart(2, '0');
+    const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+    return `${dia} de ${meses[dataSorteada.getMonth()]} de ${dataSorteada.getFullYear()}`;
+  }
+
+  function gerarProfissional() {
+    const genero = Math.random() < 0.5 ? "M" : "F";
+    if (genero === "M") {
+      return {
+        nome: `${nomesMasc[Math.floor(Math.random() * nomesMasc.length)]} ${sobrenomes1[Math.floor(Math.random()*6)]} ${sobrenomes2[Math.floor(Math.random()*6)]}`,
+        funcao: funcoesMasc[Math.floor(Math.random()*funcoesMasc.length)]
+      };
+    } else {
+      return {
+        nome: `${nomesFem[Math.floor(Math.random() * nomesFem.length)]} ${sobrenomes1[Math.floor(Math.random()*6)]} ${sobrenomes2[Math.floor(Math.random()*6)]}`,
+        funcao: funcoesFem[Math.floor(Math.random()*funcoesFem.length)]
+      };
+    }
+  }
+
+  function gerarExercicio() {
+    respondido = false; document.getElementById('inputUser').value = ""; document.getElementById('inputUser').disabled = false; document.getElementById('area-resposta').style.display = 'none';
+
+       const painelTriplo = document.getElementById('painelTriplo');
+    const inputUnico = document.getElementById('inputUser');
+    if (abaAtual === 16) {
+      painelTriplo.style.display = 'flex';
+      inputUnico.style.display = 'none';
+      ['inputUserNovo', 'inputUserPremium', 'inputUserClasse2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = ""; el.disabled = false;
+      });
+    } else {
+      painelTriplo.style.display = 'none';
+      inputUnico.style.display = '';
+    }
+    
+    const itemGeo = geoDatabase[Math.floor(Math.random() * geoDatabase.length)];
+    const baciaSorteada = itemGeo.bacias[Math.floor(Math.random() * itemGeo.bacias.length)];
+    const localTexto = `${itemGeo.pais} (${itemGeo.estado} / ${baciaSorteada})`;
+    const prof = gerarProfissional();
+    const dataTexto = gerarDataExataAleatoria();
+
+       const rho = parseFloat((Math.random() * 13.7 + 8.3).toFixed(1));
+    const FF = truncar(1 - (rho / 65.4), 3);
+    const profTotal = Math.floor(Math.random() * 7300 + 2200); 
+    const profTotalM = Math.round(profTotal * 0.3048);
+    const profEmMetros = Math.random() < 0.5;
+    const profTotalConvertidoFt = Math.round(profTotalM * 3.281);
+    let classProf;
+    if (profTotalM < 1500) classProf = "Poço Raso";
+    else if (profTotalM <= 2500) classProf = "Poço Profundo";
+    else classProf = "Poço Ultra-profundo";
+
+       const tiposPoco = [
+      { tipo: "Vertical", sufixo: "", desc: "a sonda e o alvo a ser atingido estão situados na mesma direção vertical" },
+      { tipo: "Direcional", sufixo: " (D)", desc: "o objetivo a atingir não se encontra na mesma vertical da locação da sonda, sendo necessário o uso de técnicas especiais de desvio" },
+      { tipo: "Horizontal", sufixo: " (H)", desc: "o poço atinge ângulos de inclinação próximos de 90°, expondo um grande trecho do reservatório e aumentando a vazão de óleo produzido" }
+    ];
+    const pocoSorteado = tiposPoco[Math.floor(Math.random() * tiposPoco.length)];
+
+         const dcCatalogo = [89, 91, 108, 121, 147];
+    const linearDC = dcCatalogo[Math.floor(Math.random() * dcCatalogo.length)];
+    const lDC_unitario = 30;
+    const fSeg = parseFloat((Math.random() * 0.10 + 0.80).toFixed(2));
+    const fSegPct = Math.round(fSeg * 100);
+    const psbRequerido = Math.floor(Math.random() * 20000 + 22000);
+
+    const nDC_real = psbRequerido / (fSeg * FF * linearDC * lDC_unitario);
+    const nDC = Math.ceil(nDC_real);
+    const compDC = nDC * lDC_unitario;
+    const pesoArDC = compDC * linearDC;
+    const pesoImersoDC = truncar(pesoArDC * FF, 0);
+    const pesoImersoDCcomFS = truncar(pesoArDC * FF * fSeg, 0);
+
+       const psbMaximo = truncar(FF * fSeg * pesoArDC, 0);
+
+       const nHW = Math.floor(Math.random() * 25 + 10);
+    const lHW_unitario = 30;
+    const linearHW = [45, 49, 50, 55][Math.floor(Math.random() * 4)]; 
+    const compHW = nHW * lHW_unitario;
+    const pesoArHW = compHW * linearHW;
+    const pesoImersoHW = truncar(pesoArHW * FF, 0);
+
+    const dpCatalogo = [
+      { tamanho: '2 3/8"', pl: 4.85,  od: 2.375, t: 0.190, id: 1.995, area: 1.3042, z: 1.321,
+        dados: { novo:{tor:[4763,6033,6668,8574],ten:[97817,123902,136944,176071],col:[11040,13984,15456,19035],pi:[10500,13300,14700,18900]},
+                 premium:{tor:[3725,4719,5215,6705],ten:[76893,97398,107650,138407],col:[8522,10161,10912,12891],pi:[9600,12160,13440,17280]},
+                 classe2:{tor:[3224,4083,4513,5802],ten:[66686,84469,93360,120035],col:[6852,7996,8491,9664],pi:[8400,10640,11760,15120]} } },
+      { tamanho: '2 3/8"', pl: 6.65,  od: 2.375, t: 0.280, id: 1.815, area: 1.8429, z: 1.733,
+        dados: { novo:{tor:[6250,7917,8751,11251],ten:[138214,175072,193500,248786],col:[15599,19759,21839,28079],pi:[15474,19600,21663,27853]},
+                 premium:{tor:[4811,6093,6735,8659],ten:[107616,136313,150662,193709],col:[13378,16945,18729,24080],pi:[14147,17920,19806,25465]},
+                 classe2:{tor:[4130,5232,5782,7434],ten:[92871,117636,130019,167167],col:[12138,15375,16993,21849],pi:[12379,15680,17331,22282]} } },
+      { tamanho: '2 7/8"', pl: 6.85,  od: 2.875, t: 0.217, id: 2.441, area: 1.8120, z: 2.241,
+        dados: { novo:{tor:[8083,10238,11316,14549],ten:[135902,172143,190263,244624],col:[10467,12940,14020,17034],pi:[9907,12548,13869,17832]},
+                 premium:{tor:[6332,8020,8865,11397],ten:[106946,135465,149725,192503],col:[7640,9017,9633,11186],pi:[9057,11473,12680,16303]},
+                 classe2:{tor:[5484,6946,7677,9871],ten:[92801,117549,129922,167043],col:[6055,6963,7335,8123],pi:[7925,10039,11095,14265]} } },
+      { tamanho: '2 7/8"', pl: 10.40, od: 2.875, t: 0.362, id: 2.151, area: 2.8579, z: 3.204,
+        dados: { novo:{tor:[11554,14635,16176,20798],ten:[214344,271503,300082,385820],col:[16509,20911,23112,29716],pi:[16526,20933,23137,29747]},
+                 premium:{tor:[8858,11220,12401,15945],ten:[166535,210945,233149,299764],col:[14223,18016,19912,25602],pi:[15110,19139,21153,27197]},
+                 classe2:{tor:[7591,9615,10627,13663],ten:[143557,181839,200980,258403],col:[12938,16388,18113,23288],pi:[13221,16746,18509,23798]} } },
+      { tamanho: '3 1/2"', pl: 9.50,  od: 3.5,   t: 0.254, id: 2.992, area: 2.5902, z: 3.923,
+        dados: { novo:{tor:[14146,17918,19805,25463],ten:[194264,246068,271970,349676],col:[10001,12077,13055,15748],pi:[9525,12065,13335,17145]},
+                 premium:{tor:[11094,14052,15531,19968],ten:[152979,193774,214171,275363],col:[7074,8284,8813,10093],pi:[8709,11031,12192,15675]},
+                 classe2:{tor:[9612,12176,13457,17302],ten:[132793,168204,185910,239027],col:[5544,6301,6596,7137],pi:[7620,9652,10668,13716]} } },
+      { tamanho: '3 1/2"', pl: 13.30, od: 3.5,   t: 0.368, id: 2.764, area: 3.6209, z: 5.144,
+        dados: { novo:{tor:[18551,23498,25972,33392],ten:[271569,343988,380197,488825],col:[14113,17877,19758,25404],pi:[13800,17480,19320,24840]},
+                 premium:{tor:[14361,18191,20106,25850],ten:[212150,268723,297010,381870],col:[12015,15218,16820,21626],pi:[12617,15982,17664,22711]},
+                 classe2:{tor:[12365,15663,17312,22258],ten:[183398,232304,256757,330116],col:[10858,13753,15042,18396],pi:[11040,13984,15456,19872]} } },
+      { tamanho: '3 1/2"', pl: 15.50, od: 3.5,   t: 0.449, id: 2.602, area: 4.3037, z: 5.847,
+        dados: { novo:{tor:[21086,26708,29520,37954],ten:[322775,408848,451885,580995],col:[16774,21247,23484,30194],pi:[16838,21328,23573,30308]},
+                 premium:{tor:[16146,20452,22605,29063],ten:[250620,317452,350868,451115],col:[14472,18331,20260,26049],pi:[15394,19499,21552,27710]},
+                 classe2:{tor:[13828,17515,19359,24890],ten:[215967,273558,302354,388741],col:[13174,16686,18443,23712],pi:[13470,17062,18858,24246]} } },
+      { tamanho: '4"',     pl: 11.85, od: 4.0,   t: 0.262, id: 3.476, area: 3.0767, z: 5.400,
+        dados: { novo:{tor:[19474,24668,27264,35054],ten:[230755,292290,323057,415360],col:[8381,9978,10708,12618],pi:[8597,10889,12036,15474]},
+                 premium:{tor:[15310,19392,21433,27557],ten:[182016,230554,254823,327630],col:[5704,6508,6827,7445],pi:[7860,9956,11004,14148]},
+                 classe2:{tor:[13281,16823,18594,23907],ten:[158132,200301,221385,284638],col:[4311,4702,4876,5436],pi:[6878,8712,9629,12380]} } },
+      { tamanho: '4"',     pl: 14.00, od: 4.0,   t: 0.330, id: 3.340, area: 3.8048, z: 6.458,
+        dados: { novo:{tor:[23288,29498,32603,41918],ten:[285359,361454,399502,513646],col:[11354,14382,15896,20141],pi:[10828,13716,15159,19491]},
+                 premium:{tor:[18196,23048,25474,32752],ten:[224182,283963,313854,403527],col:[9012,10795,11622,13836],pi:[9900,12540,13860,17820]},
+                 classe2:{tor:[15738,19935,22034,28329],ten:[194363,246193,272108,349852],col:[7295,8570,9134,10520],pi:[8663,10973,12128,15593]} } },
+      { tamanho: '4"',     pl: 15.70, od: 4.0,   t: 0.380, id: 3.240, area: 4.3216, z: 7.157,
+        dados: { novo:{tor:[25810,32692,36134,46458],ten:[324118,410550,453765,583413],col:[12896,16335,18055,23213],pi:[12469,15794,17456,22444]},
+                 premium:{tor:[20067,25418,28094,36120],ten:[253851,321544,355391,456931],col:[10914,13825,15190,18593],pi:[11400,14440,15960,20520]},
+                 classe2:{tor:[17315,21932,24241,31166],ten:[219738,278335,307633,395528],col:[9531,11468,12374,14840],pi:[9975,12635,13965,17955]} } },
+      { tamanho: '4 1/2"', pl: 13.75, od: 4.5,   t: 0.271, id: 3.958, area: 3.6004, z: 7.184,
+        dados: { novo:{tor:[25907,32816,36270,46633],ten:[270034,342043,378047,486061],col:[7173,8412,8956,10283],pi:[7904,10012,11066,14228]},
+                 premium:{tor:[20403,25844,28564,36725],ten:[213258,270127,298561,383864],col:[4686,5190,5352,5908],pi:[7227,9154,10117,13008]},
+                 classe2:{tor:[17715,22439,24801,31887],ten:[185389,234827,259545,333701],col:[3397,3845,4016,4287],pi:[6323,8010,8853,11382]} } },
+      { tamanho: '4 1/2"', pl: 16.60, od: 4.5,   t: 0.337, id: 3.826, area: 4.4074, z: 8.543,
+        dados: { novo:{tor:[30807,39022,43130,55453],ten:[330558,418707,462781,595004],col:[10392,12765,13825,16773],pi:[9829,12450,13761,17693]},
+                 premium:{tor:[24139,30576,33795,43450],ten:[260165,329542,364231,468297],col:[7525,8868,9467,10964],pi:[8987,11383,12581,16176]},
+                 classe2:{tor:[20908,26483,29271,37634],ten:[225771,285977,316080,406388],col:[5951,6828,7185,7923],pi:[7863,9960,11009,14154]} } },
+      { tamanho: '4 1/2"', pl: 20.00, od: 4.5,   t: 0.430, id: 3.640, area: 5.4981, z: 10.232,
+        dados: { novo:{tor:[36901,46741,51661,66421],ten:[412358,522320,577301,742244],col:[12964,16421,18149,23335],pi:[12542,15886,17558,22575]},
+                 premium:{tor:[28683,36332,40157,51630],ten:[322916,409026,452082,581248],col:[10975,13901,15350,18806],pi:[11467,14524,16053,20640]},
+                 classe2:{tor:[24747,31346,34645,44544],ten:[279502,354035,391302,503103],col:[9631,11598,12520,15033],pi:[10033,12709,14047,18060]} } },
+      { tamanho: '4 1/2"', pl: 22.82, od: 4.5,   t: 0.500, id: 3.500, area: 6.2832, z: 11.345,
+        dados: { novo:{tor:[40912,51821,57276,73641],ten:[471239,596903,659734,848230],col:[14815,18765,20741,26667],pi:[14583,18472,20417,26250]},
+                 premium:{tor:[31587,40010,44222,56856],ten:[367566,465584,514593,661620],col:[12655,16030,17718,22780],pi:[13333,16889,18667,24000]},
+                 classe2:{tor:[27161,34404,38026,48890],ten:[317497,402163,444496,571495],col:[11458,14514,16042,20510],pi:[11667,14779,16333,21000]} } },
+      { tamanho: '5"',     pl: 16.25, od: 5.0,   t: 0.296, id: 4.408, area: 4.3743, z: 9.718,
+        dados: { novo:{tor:[35044,44389,49062,63079],ten:[328073,415559,459302,590531],col:[6938,8108,8616,9831],pi:[7770,9842,10878,13986]},
+                 premium:{tor:[27607,34969,38650,49693],ten:[259155,328263,362817,466479],col:[4490,4935,5067,5661],pi:[7104,8998,9946,12787]},
+                 classe2:{tor:[23974,30368,33564,43154],ten:[225316,285400,315442,405568],col:[3275,3696,3850,4065],pi:[6216,7874,8702,11189]} } },
+      { tamanho: '5"',     pl: 19.50, od: 5.0,   t: 0.362, id: 4.276, area: 5.2746, z: 11.415,
+        dados: { novo:{tor:[41167,52144,57633,74100],ten:[395595,501087,553833,712070],col:[9962,12026,12999,15672],pi:[9503,12037,13304,17105]},
+                 premium:{tor:[32285,40895,45199,58113],ten:[311535,394612,436150,560764],col:[7041,8241,8765,10029],pi:[8688,11005,12163,15638]},
+                 classe2:{tor:[27976,35436,39166,50356],ten:[270432,342548,378605,486778],col:[5514,6262,6552,7079],pi:[7602,9629,10643,13684]} } },
+      { tamanho: '5"',     pl: 25.60, od: 5.0,   t: 0.500, id: 4.000, area: 7.0686, z: 14.491,
+        dados: { novo:{tor:[52257,66192,73159,94062],ten:[530144,671515,742201,954259],col:[13500,17100,18900,24300],pi:[13125,16625,18375,23625]},
+                 premium:{tor:[40544,51356,56762,72979],ten:[414690,525274,580566,746443],col:[11458,14514,16042,20510],pi:[12000,15200,16800,21600]},
+                 classe2:{tor:[34947,44267,48926,62905],ten:[358731,454392,502223,645715],col:[10338,12640,13685,16587],pi:[10500,13300,14700,18900]} } },
+      { tamanho: '5 1/2"', pl: 19.20, od: 5.5,   t: 0.304, id: 4.892, area: 4.9624, z: 12.221,
+        dados: { novo:{tor:[44074,55826,61703,79332],ten:[372181,471429,521053,669925],col:[6039,6942,7313,8093],pi:[7255,9189,10156,13058]},
+                 premium:{tor:[34764,44035,48670,62575],ten:[294260,372730,411965,529669],col:[3736,4130,4336,4714],pi:[6633,8401,9286,11939]},
+                 classe2:{tor:[30208,38263,42291,54374],ten:[255954,324208,358335,460717],col:[2835,3128,3215,3265],pi:[5804,7351,8125,10447]} } },
+      { tamanho: '5 1/2"', pl: 21.90, od: 5.5,   t: 0.361, id: 4.778, area: 5.8282, z: 14.062,
+        dados: { novo:{tor:[50710,64233,70994,91278],ten:[437116,553681,611963,786809],col:[8413,10019,10753,12679],pi:[8615,10912,12061,15507]},
+                 premium:{tor:[39863,50494,55809,71754],ten:[344780,436721,482692,620604],col:[5730,6542,6865,7496],pi:[7876,9977,11027,14177]},
+                 classe2:{tor:[34582,43804,48414,62247],ten:[299533,379409,419346,539160],col:[4334,4733,4899,5465],pi:[6892,8730,9649,12405]} } },
+      { tamanho: '5 1/2"', pl: 24.70, od: 5.5,   t: 0.415, id: 4.670, area: 6.6296, z: 15.688,
+        dados: { novo:{tor:[56574,71660,79204,101833],ten:[497222,629814,696111,894999],col:[10464,12933,14013,17023],pi:[9903,12544,13865,17826]},
+                 premium:{tor:[44320,56139,62048,79776],ten:[391285,495627,547799,704313],col:[7635,9011,9626,11177],pi:[9055,11469,12676,16298]},
+                 classe2:{tor:[38383,48619,53737,69090],ten:[339533,430076,475347,611160],col:[6050,6957,7329,8115],pi:[7923,10035,11092,14261]} } },
+      { tamanho: '6 5/8"', pl: 25.20, od: 6.625, t: 0.330, id: 5.965, area: 6.5262, z: 19.572,
+        dados: { novo:{tor:[70580,89402,98812,127044],ten:[489464,619988,685250,881035],col:[4788,5321,5500,6036],pi:[6538,8281,9153,11768]},
+                 premium:{tor:[55766,71522,79050,101635],ten:[387466,490790,542452,697438],col:[2931,3252,3353,3429],pi:[5977,7571,8368,10759]},
+                 classe2:{tor:[48497,61430,67896,87295],ten:[337236,427166,472131,607026],col:[2227,2343,2346,2346],pi:[5230,6625,7322,9414]} } },
+      { tamanho: '6 5/8"', pl: 27.70, od: 6.625, t: 0.362, id: 5.901, area: 7.1227, z: 21.156,
+        dados: { novo:{tor:[76295,96640,106813,137330],ten:[534199,676651,747877,961556],col:[5894,6755,7103,7813],pi:[7172,9084,10040,12909]},
+                 premium:{tor:[60192,77312,85450,109864],ten:[422419,535064,591387,760354],col:[3615,4029,4222,4562],pi:[6557,8306,9180,11803]},
+                 classe2:{tor:[52308,66257,73231,94155],ten:[367455,465443,514437,661419],col:[2765,3037,3113,3148],pi:[5737,7267,8032,10327]} } }
+    ];
+    const dpSorteado = dpCatalogo[Math.floor(Math.random() * dpCatalogo.length)];
+    const linearDP = dpSorteado.pl;
+    const compDP = profTotal - compDC - compHW;
+    const pesoArDP = truncar(compDP * linearDP, 0);
+    const pesoImersoDP = truncar(pesoArDP * FF, 0);
+
+        const pctAplicado = parseFloat((Math.random() * 0.45 + 0.50).toFixed(2)); 
+    const psbAplicado = truncar(psbMaximo * pctAplicado, 0);
+    const linhaNeutraPeso = pesoImersoDC - psbAplicado;
+    const linhaNeutraPos = truncar(linhaNeutraPeso / (linearDC * FF), 1);
+      const tracaoTopoDC = linhaNeutraPeso;
+    const tracaoTopoHW = linhaNeutraPeso + pesoImersoHW;
+    const tracaoTopoDP = linhaNeutraPeso + pesoImersoHW + pesoImersoDP;
+
+       const pesoEquipSuspenso = Math.floor(Math.random() * 15000 + 20000);
+    const pesoColunaImersaSemEquip = pesoImersoDC + pesoImersoHW + pesoImersoDP;
+    const pesoColunaSuspensa = pesoColunaImersaSemEquip + pesoEquipSuspenso;
+    const pesoColunaNoAr = truncar(pesoColunaImersaSemEquip / FF, 0); 
+
+       const condSorteada = condicoesTubo[Math.floor(Math.random() * condicoesTubo.length)];
+      const condChave = condSorteada.nome === "Novo" ? "novo" : (condSorteada.nome === "Premium" ? "premium" : "classe2");
+    const tabelaTracaoPorCondicao = { novo: 2, premium: 4, classe2: 6 };
+    const tabelaPressaoPorCondicao = { novo: 3, premium: 5, classe2: 7 };
+    const numTabelaTracao = tabelaTracaoPorCondicao[condChave];
+    const numTabelaPressao = tabelaPressaoPorCondicao[condChave];
+
+       const gradeList = [ { nome: 'E75', psi: 75000 }, { nome: 'X95', psi: 95000 }, { nome: 'G105', psi: 105000 }, { nome: 'S135', psi: 135000 } ];
+    const grauIdxM = Math.floor(Math.random() * gradeList.length);
+    const grauInfoM = gradeList[grauIdxM];
+    const Ym = grauInfoM.psi;
+   
+    const fatorEspessuraCond = condChave === "novo" ? 1 : (condChave === "premium" ? 0.80 : 0.70);
+
+       const OD_dp = dpSorteado.od;
+    const t_dp_nominal = dpSorteado.t;
+    const t_tracao = t_dp_nominal * fatorEspessuraCond;
+    const ID_tracao = OD_dp - 2 * t_tracao;
+    const areaTracao = 0.7854 * (OD_dp ** 2 - ID_tracao ** 2);
+    const Rt = truncar((0.9 * Ym * areaTracao) / 1.25, 0);
+    const grauIdxP = Math.floor(Math.random() * gradeList.length);
+    const grauInfoP = gradeList[grauIdxP];
+    const Yp = grauInfoP.psi;
+  
+    const t_premium = t_dp_nominal * 0.80;
+    const t_classe2 = t_dp_nominal * 0.70;
+    const t_condicao = t_dp_nominal * fatorEspessuraCond;
+    const Rpi_novo = truncar(0.875 * (2 * Yp * t_condicao) / OD_dp, 0);
+    const Rpi_corrigido = truncar(Rpi_novo / 1.1, 0);
+    const RpiTabNovo = truncar(0.875 * (2 * Yp * t_dp_nominal) / OD_dp, 0);
+    const RpiTabPremium = truncar(0.875 * (2 * Yp * t_premium) / OD_dp, 0);
+    const RpiTabClasse2 = truncar(0.875 * (2 * Yp * t_classe2) / OD_dp, 0);
+
+    switch (abaAtual) {
+      case 0:
+        ex = {
+          gabarito: FF,
+          tolerante: 0.001,
+          exp: `<h4>Fator de Flutuação</h4>
+             O fator de flutuação compensa o empuxo exercido pelo fluido de perfuração sobre o aço da coluna.<br>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / ρ<sub>aço</sub>)</div>
+             Onde a densidade teórica do aço é padronizada em <strong>65,4 lb/gal</strong> (ou 490 lb/ft³)<br>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4)</li>
+             </ul>
+             <div class="formula-box">FF = ${FF.toFixed(3)}</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          No turno operacional do dia <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> registrou que o fluido de perfuração no poço possuía uma massa específica de <strong>${rho} lb/gal</strong>.<br><br>
+          <span class="formula-tag">Fórmula: FF = 1 − (ρ<sub>fluido</sub> / ρ<sub>aço</sub>), sendo ρ<sub>aço</sub> = 65,4 lb/gal</span>
+          <strong>Determine:</strong> O Fator de Flutuação exato da coluna estrutural, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 1:
+        ex = {
+          gabarito: pesoImersoDCcomFS,
+          tolerante: 50,
+          exp: `<h4>Peso dos Comandos (Ar e Imerso)</h4>
+             Primeiro calcula-se o Fator de Flutuação a partir da densidade do fluido. Depois, o peso no ar é obtido multiplicando o comprimento unitário pelo número de DC's e pelo peso nominal, e o peso imerso aplica em seguida o Fator de Flutuação e o Fator de Segurança.<br>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / 65,4)</div>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4) = <span class="step-highlight">${FF.toFixed(3)}</span></li>
+             </ul>
+             <div class="formula-box">Peso dos DC's no Ar = Compr. × Nº de DC's × Peso Nominal</div>
+             <ul>
+              <li>Comprimento unitário: ${lDC_unitario} ft × Nº de DC's: ${nDC} = <span class="step-highlight">${compDC} ft</span></li>
+              <li>Cálculo no Ar: ${lDC_unitario} ft × ${nDC} × ${linearDC} lb/ft = <span class="step-highlight">${pesoArDC} lb</span></li>
+             </ul>
+             <div class="formula-box">Peso dos DC's Imerso = Peso no Ar × FF × FS</div>
+             <ul>
+              <li>Fator de Segurança (FS): <span class="step-highlight">${fSegPct}%</span></li>
+              <li>Cálculo Imerso: ${pesoArDC} × ${FF.toFixed(3)} × ${fSeg} = <span class="step-highlight">${pesoImersoDCcomFS} lb</span></li>
+             </ul>
+             <div class="formula-box">Resultado = ${pesoImersoDCcomFS} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          No turno do dia <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> forneceu as especificações da seção de Comandos (DC's):<br>
+          - Quantidade: <strong>${nDC}</strong> barras de <strong>${lDC_unitario} ft</strong> cada.<br>
+          - Peso Nominal: <strong>${linearDC} lb/ft</strong>.<br>
+          - Massa específica do fluido de perfuração: <strong>${rho} lb/gal</strong>.<br>
+          - Fator de Segurança: <strong>${fSegPct}%</strong>.<br><br>
+          <span class="formula-tag">Fórmulas: FF = 1 − (ρ<sub>fluido</sub> / 65,4) | Peso no Ar = Compr. × Nº de DC's × Peso Nominal | Peso Imerso = Peso no Ar × FF × FS</span>
+          <strong>Determine:</strong> O peso real imerso (no fluido) da seção de <strong>Comandos</strong> em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 2:
+        ex = {
+          gabarito: pesoImersoHW,
+          tolerante: 50,
+          exp: `<h4>Peso dos Tubos Pesados - HW's (Ar e Imerso)</h4>
+             Primeiro calcula-se o Fator de Flutuação a partir da densidade do fluido e o comprimento total da seção. Depois, calcula-se o peso no ar e aplica-se o Fator de Flutuação.<br>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / 65,4)</div>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4) = <span class="step-highlight">${FF.toFixed(3)}</span></li>
+             </ul>
+             <div class="formula-box">Peso no Ar = Nº de HW's × Peso Nominal × Comprimento Unitário</div>
+             <ul>
+              <li>Comprimento total: ${nHW} barras × ${lHW_unitario} ft = <span class="step-highlight">${compHW} ft</span></li>
+              <li>Cálculo no Ar: ${nHW} × ${linearHW} lb/ft × ${lHW_unitario} ft = <span class="step-highlight">${pesoArHW} lb</span></li>
+             </ul>
+             <div class="formula-box">Peso Imerso = Peso no Ar × FF</div>
+             <ul>
+              <li>Cálculo Imerso: ${pesoArHW} × ${FF.toFixed(3)} = <span class="step-highlight">${pesoImersoHW} lb</span></li>
+             </ul>
+             <div class="formula-box">Resultado = ${pesoImersoHW} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          No turno do dia <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> forneceu as especificações da seção HWDP:<br>
+          - Quantidade: <strong>${nHW}</strong> barras de <strong>${lHW_unitario} ft</strong> cada.<br>
+          - Peso Nominal: <strong>${linearHW} lb/ft</strong>.<br>
+          - Massa específica do fluido de perfuração: <strong>${rho} lb/gal</strong>.<br><br>
+          <span class="formula-tag">Fórmulas: FF = 1 − (ρ<sub>fluido</sub> / 65,4) | Peso no Ar = Nº de HW's × Peso Nominal × Comprimento Unitário | Peso Imerso = Peso no Ar × FF</span>
+          <strong>Determine:</strong> O peso real imerso da seção de <strong>HWDPs</strong> em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 3:
+        ex = {
+          gabarito: compDP,
+          tolerante: 5,
+          exp: `<h4>Comprimento Restante de DP's</h4>
+             O comprimento da seção de tubos de perfuração (DP) corresponde ao comprimento total da coluna subtraindo as extensões fixas dos demais componentes do BHA.${profEmMetros ? ' Como o comprimento total foi fornecido em metros, primeiro converte-se para pés multiplicando por 3,281.' : ''}<br>
+             ${profEmMetros ? `<div class="formula-box">Comprimento Total (ft) = Comprimento Total (m) × 3,281</div>
+             <ul>
+              <li>Cálculo: ${profTotalM} m × 3,281 = <span class="step-highlight">${profTotalConvertidoFt} ft</span></li>
+             </ul>` : ''}
+             <div class="formula-box">L<sub>DP</sub> = Comprimento Total (ft) − (Nº DC's × comp.) − (Nº HW's × comp.)</div>
+             <ul>
+              <li>Comprimento dos DC's: ${nDC} barras × ${lDC_unitario} ft = <span class="step-highlight">${compDC} ft</span></li>
+              <li>Comprimento dos HW's: ${nHW} barras × ${lHW_unitario} ft = <span class="step-highlight">${compHW} ft</span></li>
+              <li>Cálculo: ${profEmMetros ? profTotalConvertidoFt : profTotal} ft (Total) − ${compDC} ft (DC) − ${compHW} ft (HW)</li>
+             </ul>
+             <div class="formula-box">L<sub>DP</sub> = ${compDP} ft</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Avançando na perfuração no dia <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> confirmou que o comprimento total projetado da coluna é de <strong>${profEmMetros ? profTotalM + ' m' : profTotal + ' ft'}</strong>. O BHA possui <strong>${nDC}</strong> comandos de <strong>${lDC_unitario} ft</strong> e <strong>${nHW}</strong> tubos pesados (HWDP) de <strong>${lHW_unitario} ft</strong> cada.<br><br>
+          <span class="formula-tag">Fórmula: L<sub>DP</sub> = Comprimento Total (ft) − (Nº DC's × comp.) − (Nº HW's × comp.)${profEmMetros ? ' | Conversão: m × 3,281 = ft' : ''}</span>
+          <strong>Determine:</strong> O comprimento restante necessário da seção de Tubos de Perfuração (DP's), em <strong>ft</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 4:
+        ex = {
+          gabarito: pesoImersoDP,
+          tolerante: 100,
+          exp: `<h4>Peso dos Tubos de Perfuração - DP's (Ar e Imerso)</h4>
+             Primeiro calcula-se o Fator de Flutuação a partir da densidade do fluido. Depois, aplica-se o mesmo raciocínio das demais seções: peso no ar pelo comprimento e peso nominal, seguido da aplicação do Fator de Flutuação.<br>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / 65,4)</div>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4) = <span class="step-highlight">${FF.toFixed(3)}</span></li>
+             </ul>
+             <div class="formula-box">Peso no Ar = Comprimento × Peso Nominal</div>
+             <ul>
+              <li>Cálculo no Ar: ${compDP} ft × ${linearDP} lb/ft = <span class="step-highlight">${pesoArDP} lb</span></li>
+             </ul>
+             <div class="formula-box">Peso Imerso = Peso no Ar × FF</div>
+             <ul>
+              <li>Cálculo Imerso: ${pesoArDP} × ${FF.toFixed(3)} = <span class="step-highlight">${pesoImersoDP} lb</span></li>
+             </ul>
+             <div class="formula-box">Resultado = ${pesoImersoDP} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          No relatório do dia <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> informou uma seção de DP's <strong>${dpSorteado.tamanho}</strong> com comprimento de <strong>${compDP} ft</strong> e peso nominal de <strong>${linearDP} lb/ft</strong>. Massa específica do fluido de perfuração: <strong>${rho} lb/gal</strong>.<br><br>
+          <span class="formula-tag">Fórmulas: FF = 1 − (ρ<sub>fluido</sub> / 65,4) | Peso no Ar = Compr. × Peso Nominal | Peso Imerso = Peso no Ar × FF</span>
+          <strong>Determine:</strong> O peso real imerso da seção de <strong>Tubos de Perfuração (DP's)</strong>, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 5:
+        ex = {
+          gabarito: psbMaximo,
+          tolerante: 100,
+          exp: `<h4>Peso Máximo sobre a Broca (PSB)</h4>
+             Primeiro calcula-se o peso no ar dos comandos e o Fator de Flutuação a partir da densidade do fluido. O peso máximo sobre a broca, sem flambar os comandos, é então dado pelo Fator de Flutuação, pelo Fator de Segurança e pelo peso no ar dos comandos.<br>
+             <div class="formula-box">Peso no Ar dos DC's = Nº de Comandos × Comprimento × Peso Nominal</div>
+             <ul>
+              <li>Cálculo: ${nDC} × ${lDC_unitario} ft × ${linearDC} lb/ft = <span class="step-highlight">${pesoArDC} lb</span></li>
+             </ul>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / 65,4)</div>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4) = <span class="step-highlight">${FF.toFixed(3)}</span></li>
+             </ul>
+             <div class="formula-box">PSB = FF × FS × Peso no Ar dos DC's</div>
+             <ul>
+              <li>Fator de Segurança: <span class="step-highlight">${fSegPct}%</span></li>
+              <li>Cálculo: ${FF.toFixed(3)} × ${fSeg} × ${pesoArDC}</li>
+             </ul>
+             <div class="formula-box">PSB = ${psbMaximo} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          No planejamento operacional de <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> montou uma seção de <strong>${nDC}</strong> comandos de <strong>${lDC_unitario} ft</strong> cada, com peso nominal de <strong>${linearDC} lb/ft</strong>, sob um fluido com Massa específica de <strong>${rho} lb/gal</strong> e um Fator de Segurança de <strong>${fSegPct}%</strong>.<br><br>
+          <span class="formula-tag">Fórmula: PSB = FF × FS × Peso no Ar dos DC's</span>
+          <strong>Determine:</strong> O Peso Máximo sobre a Broca (PSB) permitido, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 6:
+        ex = {
+          gabarito: nDC,
+          tolerante: 0.1,
+          exp: `<h4>Número de Comandos (Critério de Flambagem)</h4>
+             Primeiro calcula-se o Fator de Flutuação a partir da densidade do fluido. Em seguida, calcula-se a quantidade mínima de barras de comandos necessárias para fornecer o PSB, respeitando o Fator de Segurança e o Fator de Flutuação.<br>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / 65,4)</div>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4) = <span class="step-highlight">${FF.toFixed(3)}</span></li>
+             </ul>
+             <div class="formula-box">n = PSB / (FS × FF × w × ι)</div>
+             <br>
+             <ul>
+              <li>Substituindo os valores: ${psbRequerido} / (${fSeg} × ${FF.toFixed(3)} × ${linearDC} × ${lDC_unitario})</li>
+              <li>Valor fracionado exato: <span class="step-highlight">${nDC_real.toFixed(2)}</span></li>
+              <li>Como não é possível usar meia barra, arredonda-se para o próximo número inteiro (função teto).</li>
+             </ul>
+             <div class="formula-box">n = ${nDC} barras</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Para o dimensionamento do BHA efetuado em <strong>${dataTexto}</strong> por <strong>${prof.funcao} ${prof.nome}</strong>, foram reunidos os seguintes parâmetros:<br>
+          - Peso sobre a Broca: <strong>${psbRequerido} lb</strong><br>
+          - Fator de Segurança: <strong>${fSegPct}%</strong><br>
+          - Peso Nominal do Comando: <strong>${linearDC} lb/ft</strong><br>
+          - Comprimento unitário do Comando: <strong>${lDC_unitario} ft</strong><br>
+          - Massa específica do fluido de perfuração: <strong>${rho} lb/gal</strong><br><br>
+          <span class="formula-tag">Fórmula: n = PSB / (FS × FF × w × ι)</span>
+          <strong>Determine:</strong> O número mínimo inteiro de barras de <strong>Comandos</strong>, arredondado para cima.`;
+        break;
+
+      case 7:
+        ex = {
+          gabarito: linhaNeutraPeso,
+          tolerante: 50,
+          exp: `<h4>Peso da Linha Neutra de Flambagem</h4>
+             O peso da linha neutra é o peso da coluna no ponto em que a tensão no gancho se anula (nem tração, nem compressão). Segundo Lubinsky, a flambagem não ocorre se o PSB for menor que o peso imerso dos comandos.<br>
+             <div class="formula-box">Peso da Linha Neutra = Peso Imerso dos DC's − PSB</div>
+             <ul>
+              <li>Peso Imerso dos DC's: <span class="step-highlight">${pesoImersoDC} lb</span></li>
+              <li>PSB: <span class="step-highlight">${psbAplicado} lb</span></li>
+              <li>Cálculo: ${pesoImersoDC} − ${psbAplicado}</li>
+             </ul>
+             <div class="formula-box">Peso da Linha Neutra = ${linhaNeutraPeso} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Durante a perfuração em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> registrou um peso imerso total dos comandos de <strong>${pesoImersoDC} lb</strong>, operando com um peso sobre a broca de <strong>${psbAplicado} lb</strong>.<br><br>
+          <span class="formula-tag">Fórmula: Peso da Linha Neutra = Peso Imerso dos DC's − PSB</span>
+          <strong>Determine:</strong> O Peso da Linha Neutra, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 8:
+        ex = {
+          gabarito: linhaNeutraPos,
+          tolerante: 1,
+          exp: `<h4>Posição da Linha Neutra</h4>
+             A posição da linha neutra é a distância, a partir da base dos comandos, na qual a tensão no gancho se anula. É obtida dividindo-se o peso da linha neutra pelo peso nominal imerso do comando.<br>
+             <div class="formula-box">Posição = Peso da Linha Neutra / (Peso Nominal do DC's × FF)</div>
+             <ul>
+              <li>Peso da Linha Neutra: <span class="step-highlight">${linhaNeutraPeso} lb</span></li>
+              <li>Peso Nominal do DC's: ${linearDC} lb/ft | Fator de Flutuação: ${FF.toFixed(3)}</li>
+              <li>Cálculo: ${linhaNeutraPeso} / (${linearDC} × ${FF.toFixed(3)})</li>
+             </ul>
+             <div class="formula-box">Posição = ${linhaNeutraPos} ft</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Com base no levantamento de <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> apurou um Peso da Linha Neutra de <strong>${linhaNeutraPeso} lb</strong>, para comandos com peso nominal de <strong>${linearDC} lb/ft</strong> e Fator de Flutuação <strong>${FF.toFixed(3)}</strong>.<br><br>
+          <span class="formula-tag">Fórmula: Posição = Peso da Linha Neutra / (Peso Nominal do DC's × FF)</span>
+          <strong>Determine:</strong> A posição da Linha Neutra, em <strong>ft</strong>, a partir da base dos comandos, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 9:
+        ex = {
+          gabarito: tracaoTopoDC,
+          tolerante: 50,
+          exp: `<h4>Tração no Topo dos Comandos (DC's)</h4>
+             Primeiro calcula-se o Peso da Linha Neutra a partir do peso imerso dos DC's e do PSB. Em seguida, a tração no topo da seção de comandos é numericamente igual a esse valor.<br>
+             <div class="formula-box">Peso da Linha Neutra = Peso Imerso dos DC's − PSB</div>
+             <ul>
+              <li>Peso Imerso dos DC's: <span class="step-highlight">${pesoImersoDC} lb</span></li>
+              <li>PSB: <span class="step-highlight">${psbAplicado} lb</span></li>
+              <li>Cálculo: ${pesoImersoDC} − ${psbAplicado} = <span class="step-highlight">${linhaNeutraPeso} lb</span></li>
+             </ul>
+             <div class="formula-box">Tração no Topo dos DC's = Peso da Linha Neutra</div>
+             <div class="formula-box">Tração = ${tracaoTopoDC} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Perfurando ativamente em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> apurou um peso imerso dos comandos de <strong>${pesoImersoDC} lb</strong>, operando com um peso sobre a broca de <strong>${psbAplicado} lb</strong>.<br><br>
+          <span class="formula-tag">Fórmulas: Peso da Linha Neutra = Peso Imerso dos DC's − PSB &nbsp;|&nbsp; Tração no Topo dos DC's = Peso da Linha Neutra</span>
+          <strong>Determine:</strong> A tração exatamente no <strong>topo da seção de Comandos</strong>, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 10:
+        ex = {
+          gabarito: tracaoTopoHW,
+          tolerante: 100,
+          exp: `<h4>Tração no Topo da Seção HWDP</h4>
+             Perfurando com peso aplicado sobre a broca, a tração em qualquer ponto da coluna soma o peso da linha neutra (efeito líquido dos comandos) com o peso imerso dos componentes acima dele.<br>
+             <div class="formula-box">Tração no Topo dos HW's = Peso da Linha Neutra + (Peso dos HW's × FF)</div>
+             <ul>
+              <li>Peso da Linha Neutra: <span class="step-highlight">${linhaNeutraPeso} lb</span></li>
+              <li>Peso Imerso dos HW's: <span class="step-highlight">${pesoImersoHW} lb</span></li>
+              <li>Somatório: ${linhaNeutraPeso} + ${pesoImersoHW}</li>
+             </ul>
+             <div class="formula-box">Tração = ${tracaoTopoHW} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Sob monitoramento em <strong>${dataTexto}</strong> por <strong>${prof.funcao} ${prof.nome}</strong>, foram apuradas as seguintes cargas perfurando ativamente:<br>
+          - Peso da Linha Neutra: <strong>${linhaNeutraPeso} lb</strong><br>
+          - Peso Imerso dos HW's: <strong>${pesoImersoHW} lb</strong><br><br>
+          <span class="formula-tag">Fórmula: Tração no Topo dos HW's = Peso da Linha Neutra + (Peso dos HW's × FF)</span>
+          <strong>Determine:</strong> A tração estática exatamente no <strong>topo da seção de HWDPs</strong>, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 11:
+        ex = {
+          gabarito: tracaoTopoDP,
+          tolerante: 200,
+          exp: `<h4>Tração no topo dos DP'S (Hook Load ao Perfurar)</h4>
+             Perfurando com peso sobre a broca, a tração no topo da coluna (topo dos DP's) soma o peso da linha neutra com os pesos imersos das seções de HW's e DP's.<br>
+             <div class="formula-box">Tração no topo dos DP'S = Peso da Linha Neutra + (Peso dos HW's × FF) + (Peso dos DP's × FF)</div>
+             <ul>
+              <li>Peso da Linha Neutra: ${linhaNeutraPeso} lb</li>
+              <li>Peso Imerso dos HW's: ${pesoImersoHW} lb</li>
+              <li>Peso Imerso dos DP's: ${pesoImersoDP} lb</li>
+              <li>Somatório: ${linhaNeutraPeso} + ${pesoImersoHW} + ${pesoImersoDP}</li>
+             </ul>
+             <div class="formula-box">Tração = ${tracaoTopoDP} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          No levantamento estrutural de <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> listou, perfurando ativamente:<br>
+          - Peso da Linha Neutra: <strong>${linhaNeutraPeso} lb</strong><br>
+          - Peso Imerso dos HW's: <strong>${pesoImersoHW} lb</strong><br>
+          - Peso Imerso dos DP's: <strong>${pesoImersoDP} lb</strong><br><br>
+          <span class="formula-tag">Fórmula: Tração no topo dos DP'S = Peso da Linha Neutra + (Peso dos HW's × FF) + (Peso dos DP's × FF)</span>
+          <strong>Determine:</strong> A força de tração total no topo da coluna (Hook Load ao perfurar), em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 12:
+        ex = {
+          gabarito: pesoColunaSuspensa,
+          tolerante: 200,
+          exp: `<h4>Peso da Coluna Suspensa (Fora do Fundo)</h4>
+             Quando a coluna é suspensa (sem tocar o fundo, sem peso sobre a broca), o Hook Load equivale ao peso imerso total de todos os componentes mais o peso do equipamento suspenso (elevador, catarina etc.).<br>
+             <div class="formula-box">Peso da Coluna Suspensa = DC<sub>Imerso</sub> + HW<sub>Imerso</sub> + DP<sub>Imerso</sub> + Peso do Equipamento Suspenso</div>
+             <ul>
+              <li>Comandos imersos: ${pesoImersoDC} lb</li>
+              <li>Pesados imersos: ${pesoImersoHW} lb</li>
+              <li>Tubos de perfuração imersos: ${pesoImersoDP} lb</li>
+              <li>Equipamento suspenso: ${pesoEquipSuspenso} lb</li>
+              <li>Somatório: ${pesoImersoDC} + ${pesoImersoHW} + ${pesoImersoDP} + ${pesoEquipSuspenso}</li>
+             </ul>
+             <div class="formula-box">Peso da Coluna Suspensa = ${pesoColunaSuspensa} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Ao suspender a coluna do fundo do poço em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> apurou:<br>
+          - Comandos imersos: <strong>${pesoImersoDC} lb</strong><br>
+          - Pesados imersos: <strong>${pesoImersoHW} lb</strong><br>
+          - Tubos normais imersos: <strong>${pesoImersoDP} lb</strong><br>
+          - Peso do equipamento suspenso (catarina, elevador etc.): <strong>${pesoEquipSuspenso} lb</strong><br><br>
+          <span class="formula-tag">Fórmula: Peso da Coluna Suspensa = DC<sub>Imerso</sub> + HW<sub>Imerso</sub> + DP<sub>Imerso</sub> + Peso do Equipamento Suspenso</span>
+          <strong>Determine:</strong> A leitura esperada no indicador de peso (Hook Load) ao suspender a coluna, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 13:
+        ex = {
+          gabarito: pesoColunaNoAr,
+          tolerante: 200,
+          exp: `<h4>Peso da Coluna no Ar</h4>
+             Primeiro calcula-se o Fator de Flutuação a partir da densidade do fluido. Conhecendo o peso imerso (no fluido) da coluna, o peso no ar é obtido isolando o Fator de Flutuação.<br>
+             <div class="formula-box">FF = 1 − (ρ<sub>fluido</sub> / 65,4)</div>
+             <ul>
+              <li>Densidade do fluido (ρ): <span class="step-highlight">${rho} lb/gal</span></li>
+              <li>Cálculo: 1 − (${rho} / 65,4) = <span class="step-highlight">${FF.toFixed(3)}</span></li>
+             </ul>
+             <div class="formula-box">Peso no Ar = Peso no Fluido / FF</div>
+             <ul>
+              <li>Peso da coluna no fluido (sem equipamento suspenso): <span class="step-highlight">${pesoColunaImersaSemEquip} lb</span></li>
+              <li>Cálculo: ${pesoColunaImersaSemEquip} / ${FF.toFixed(3)}</li>
+             </ul>
+             <div class="formula-box">Peso no Ar = ${pesoColunaNoAr} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> mediu um peso da coluna de perfuração no fluido (excluindo o equipamento suspenso) de <strong>${pesoColunaImersaSemEquip} lb</strong>, sob um fluido de densidade <strong>${rho} lb/gal</strong>.<br><br>
+          <span class="formula-tag">Fórmula: Peso no Ar = Peso no Fluido / FF</span>
+          <strong>Determine:</strong> O peso equivalente dessa ferramenta <strong>no ar</strong>, em <strong>lb</strong>, com no máximo 3 casas decimais (sem arredondamento).`;
+        break;
+
+      case 14:
+        ex = {
+          gabarito: Rt,
+          tolerante: 500,
+          exp: `<h4>Resistência à Tração do Tubo — Condição: ${condSorteada.nome}</h4>
+             A resistência à tração de projeto é calculada aplicando os fatores de projeto à tensão de escoamento e à área da seção transversal do tubo.<br>
+             <div class="formula-box">R<sub>t</sub> = (0,9 × Y × A) / 1,25</div>
+             A área da seção transversal é calculada por: A = 0,7854 × (OD² − ID²)<br>
+             <ul>
+              <li>Grau do aço (Y): <span class="step-highlight">${grauInfoM.nome} = ${Ym} psi</span></li>
+              <li>OD (Diâmetro Externo): <span class="step-highlight">${OD_dp} in</span> | ID (Diâmetro Interno): <span class="step-highlight">${dpSorteado.id} in</span></li>
+              <li>Espessura considerada: <span class="step-highlight">${t_tracao.toFixed(4)} in</span></li>
+              <li>ID (Diâmetro Interno) considerado: <span class="step-highlight">${ID_tracao.toFixed(4)} in</span></li>
+              <li>Área da seção (A): <span class="step-highlight">${areaTracao.toFixed(4)} in²</span></li>
+             </ul>
+
+             <div class="formula-box">R<sub>t</sub> = ${Rt} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Durante o dimensionamento estrutural em <strong>${itemGeo.estado}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> verificou que um tubo de perfuração <strong>${dpSorteado.tamanho}, ${linearDP} lb/ft</strong> (diâmetro externo de <strong>${OD_dp} in</strong> e espessura de parede nominal de <strong>${t_dp_nominal} in</strong>) está na condição <strong>${condSorteada.nome}</strong>, grau <strong>${grauInfoM.nome}</strong> (tensão de escoamento de <strong>${Ym} psi</strong>).<br><br>
+          <span class="formula-tag">Fórmula: R<sub>t</sub> = (0,9 × Y × A) / 1,25, sendo A = 0,7854 × (OD² − ID²) e ID = OD − 2×t. Para a condição do tubo, a espessura nominal (t) deve ser considerada em: Novo = 100%, Premium = 80%, Classe 2 = 70%</span>
+          <strong>Determine:</strong> A Resistência à Tração de projeto do tubo, em <strong>lb</strong>.`;
+        break;
+
+      case 15:
+        ex = {
+          gabarito: Rpi_novo,
+          tolerante: 20,
+          exp: `<h4>Resistência à Pressão Interna — Condição: ${condSorteada.nome}</h4>
+             A pressão interna na resistência mínima de escoamento é calculada pela Equação de Barlow.<br>
+             <div class="formula-box">Equação de Barlow: R<sub>pi</sub> = 1,75 × t × Y / OD<br><small>OD = Diâmetro Externo</small></div>
+             <ul>
+              <li>Grau do aço (Y): <span class="step-highlight">${grauInfoP.nome} = ${Yp} psi</span></li>
+              <li>Espessura de parede nominal (t): <span class="step-highlight">${t_dp_nominal} in</span></li>
+              <li>Fator de espessura da condição: <span class="step-highlight">${fatorEspessuraCond.toFixed(2)}</span></li>
+              <li>Espessura considerada: <span class="step-highlight">${t_condicao.toFixed(4)} in</span></li>
+              <li>OD (Diâmetro Externo): <span class="step-highlight">${OD_dp} in</span></li>
+              <li>O fator 0,875 corresponde à tolerância de fabricação de 12,5% na espessura de parede.</li>
+             </ul>
+
+             <div class="formula-box">R<sub>pi</sub> = ${Rpi_novo} psi</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Validando parâmetros de um tubo na condição <strong>${condSorteada.nome}</strong> em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> utilizou um tubo de perfuração <strong>${dpSorteado.tamanho}, ${linearDP} lb/ft</strong> (diâmetro externo de <strong>${OD_dp} in</strong> e espessura de parede nominal de <strong>${t_dp_nominal} in</strong>), grau <strong>${grauInfoP.nome}</strong> (tensão de escoamento de <strong>${Yp} psi</strong>).<br><br>
+          <span class="formula-tag">Fórmula de Barlow: R<sub>pi</sub> = 1,75 × t × Y / OD. Para a condição do tubo, a espessura nominal (t) deve ser considerada em: Novo = 100%, Premium = 80%, Classe 2 = 70%</span>
+          <strong>Determine:</strong> A Resistência à Pressão Interna do tubo,, em <strong>psi</strong>.`;
+        break;
+
+      case 16:
+        const Rpi_16_novo = truncar(RpiTabNovo / 1.1, 0);
+        const Rpi_16_premium = truncar(RpiTabPremium / 1.1, 0);
+        const Rpi_16_classe2 = truncar(RpiTabClasse2 / 1.1, 0);
+        ex = {
+          gabaritoTriplo: { novo: Rpi_16_novo, premium: Rpi_16_premium, classe2: Rpi_16_classe2 },
+          tolerante: 20,
+          exp: `<h4>Resistência à Pressão Interna - Novo / Premium / Classe 2 (Fator de Segurança 1,1)</h4>
+A resistência à pressão interna de cada condição deve ser corrigida pelo fator de segurança de projeto de 1,1.<br>
+             <div class="formula-box">R̄<sub>pi</sub> = R<sub>pi</sub> / 1,1</div>
+             <ul>
+              <li>Tubo de referência: <span class="step-highlight">${dpSorteado.tamanho}, ${linearDP} lb/ft</span></li>
+              <li>Grau do aço: <span class="step-highlight">${grauInfoP.nome} (${Yp} psi)</span></li>
+             </ul>
+             <div class="formula-box">
+               Novo: ${RpiTabNovo} psi &nbsp;→&nbsp; / 1,1 = <strong>${Rpi_16_novo} psi</strong><br>
+               Premium: ${RpiTabPremium} psi &nbsp;→&nbsp; / 1,1 = <strong>${Rpi_16_premium} psi</strong><br>
+               Classe 2: ${RpiTabClasse2} psi &nbsp;→&nbsp; / 1,1 = <strong>${Rpi_16_classe2} psi</strong>
+             </div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Concluindo a análise em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> avalia um tubo de perfuração <strong>${dpSorteado.tamanho}, ${linearDP} lb/ft</strong> (diâmetro externo de <strong>${OD_dp} in</strong> e espessura de parede nominal de <strong>${t_dp_nominal} in</strong>), grau <strong>${grauInfoP.nome}</strong> (${Yp} psi).<br><br>
+          <span class="formula-tag">Fórmula de Barlow: R<sub>pi</sub> = 1,75 × t × Y / OD, aplicada depois o Fator de Segurança 1,1: R̄<sub>pi</sub> = R<sub>pi</sub> / 1,1. Espessura nominal (t) considerada em: Novo = 100%, Premium = 80%, Classe 2 = 70%</span>
+          <strong>Determine:</strong> A Resistência à Pressão Interna corrigida (já com FS 1,1), em <strong>psi</strong>, para o tubo <strong>Novo</strong>, <strong>Premium</strong> e <strong>Classe 2</strong>. As três respostas precisam estar corretas para contar como um acerto.`;
+        break;
+
+      case 17:
+        const subTipo17 = Math.random() < 0.5 ? 'coluna' : 'comandos';
+        if (subTipo17 === 'coluna') {
+          const vernier17 = Math.floor(Math.random() * 40000 + 15000);
+          const pesoSuspenso17 = Math.floor(Math.random() * 150000 + 60000);
+          const pesoEquip17 = Math.floor(Math.random() * 25000 + 15000);
+          const gabarito17 = vernier17 + pesoSuspenso17 - pesoEquip17;
+          ex = {
+            gabarito: gabarito17,
+            tolerante: 200,
+            exp: `<h4>Peso da Coluna via Leitura do Indicador de Peso</h4>
+               Quando se conhece a leitura do vernier (peso sobre a broca) e a leitura de peso suspenso, o peso real da coluna no fluido é obtido somando o vernier ao peso suspenso e subtraindo o peso dos equipamentos suspensos (catarina, elevador etc.), que não fazem parte da coluna.<br>
+               <div class="formula-box">Peso da Coluna = Leitura no Vernier + Peso da Coluna Suspensa − Peso dos Equipamentos Suspensos</div>
+               <ul>
+                <li>Leitura no Vernier: <span class="step-highlight">${vernier17} lb</span></li>
+                <li>Peso da coluna suspensa (leitura no indicador): <span class="step-highlight">${pesoSuspenso17} lb</span></li>
+                <li>Peso dos equipamentos suspensos: <span class="step-highlight">${pesoEquip17} lb</span></li>
+                <li>Cálculo: ${vernier17} + ${pesoSuspenso17} − ${pesoEquip17}</li>
+               </ul>
+               <div class="formula-box">Peso da Coluna = ${gabarito17} lb</div>`
+          };
+          enunciadoHTML = `
+            <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+            O indicador de peso possui dois ponteiros: um mede o peso sobre a broca (vernier) e o outro indica o peso suspenso. Em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> observou no indicador uma leitura do vernier de <strong>${vernier17} lb</strong> e uma leitura de peso da coluna suspensa de <strong>${pesoSuspenso17} lb</strong>. Foi informado que o equipamento suspenso (catarina, elevador etc.) pesa <strong>${pesoEquip17} lb</strong>.<br><br>
+            <span class="formula-tag">Fórmula: Peso da Coluna = Leitura no Vernier + Peso da Coluna Suspensa − Peso dos Equipamentos Suspensos</span>
+            <strong>Determine:</strong> O peso real da coluna (dos equipamentos no poço), em <strong>lb</strong>.`;
+        } else {
+          const pctVernier17 = parseFloat((Math.random() * 0.30 + 0.60).toFixed(2));
+          const pctVernierPct17 = Math.round(pctVernier17 * 100);
+          const vernierComandos17 = Math.floor(Math.random() * 30000 + 15000);
+          const gabarito17b = truncar(vernierComandos17 / pctVernier17, 0);
+          ex = {
+            gabarito: gabarito17b,
+            tolerante: 200,
+            exp: `<h4>Peso dos Comandos via Leitura do Indicador de Peso</h4>
+               O peso sobre a broca (leitura do vernier) representa uma fração do peso total dos comandos. Conhecendo essa fração e a leitura do vernier, isola-se o peso dos comandos.<br>
+               <div class="formula-box">Leitura do Vernier = Percentual × Peso dos DC's &nbsp;&nbsp;⟹&nbsp;&nbsp; Peso dos DC's = Leitura do Vernier / Percentual</div>
+               <ul>
+                <li>Leitura no Vernier: <span class="step-highlight">${vernierComandos17} lb</span></li>
+                <li>Percentual do peso dos comandos aplicado sobre a broca: <span class="step-highlight">${pctVernierPct17}% (${pctVernier17})</span></li>
+                <li>Cálculo: ${vernierComandos17} / ${pctVernier17}</li>
+               </ul>
+               <div class="formula-box">Peso dos DC's = ${gabarito17b} lb</div>`
+          };
+          enunciadoHTML = `
+            <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+            Em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> observou uma leitura do vernier (peso sobre a broca) de <strong>${vernierComandos17} lb</strong>. Sabe-se que o peso sobre a broca representa <strong>${pctVernierPct17}%</strong> do peso total dos comandos.<br><br>
+            <span class="formula-tag">Fórmula: Leitura do Vernier = Percentual × Peso dos DC's</span>
+            <strong>Determine:</strong> O peso total dos comandos (DC's), em <strong>lb</strong>.`;
+        }
+        break;
+
+      case 18:
+        const catalogoPesosComandos = [83, 91, 100, 108, 121, 136, 147, 154, 216];
+        const embaralharArr = (arr) => {
+          const a = [...arr];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+        const numSecoes18 = Math.random() < 0.5 ? 2 : 3;
+        const compDC18 = 30;
+        const secoes18 = embaralharArr(catalogoPesosComandos).slice(0, numSecoes18).map(peso => ({
+          n: Math.floor(Math.random() * 10 + 2),
+          peso: peso
+        }));
+        const gabarito18 = secoes18.reduce((acc, s) => acc + (s.n * compDC18 * s.peso), 0);
+        const termosCalculo18 = secoes18.map((s, i) => `(${s.n} × ${compDC18} pés × ${s.peso} lb/pé)`).join(' + ');
+        const termosResultado18 = secoes18.map(s => s.n * compDC18 * s.peso).join(' + ');
+        ex = {
+          gabarito: gabarito18,
+          tolerante: 200,
+          exp: `<h4>Peso dos Comandos no Ar — Múltiplas Seções</h4>
+             Quando a coluna usa comandos de mais de um peso nominal (seções diferentes), o peso total no ar é a soma do peso de cada seção separadamente.<br>
+             <div class="formula-box">PDC(ar) = (Nº DC<sub>1</sub> × comp. DC × PNDC<sub>1</sub>) + (Nº DC<sub>2</sub> × comp. DC × PNDC<sub>2</sub>) ${numSecoes18 === 3 ? '+ (Nº DC<sub>3</sub> × comp. DC × PNDC<sub>3</sub>)' : ''}</div>
+             <ul>
+              ${secoes18.map((s, i) => `<li>Seção ${i + 1}: <span class="step-highlight">${s.n} comandos</span>, peso nominal <span class="step-highlight">${s.peso} lb/pé</span>, comprimento unitário ${compDC18} pés</li>`).join('')}
+              <li>Cálculo: ${termosCalculo18}</li>
+              <li>= ${termosResultado18}</li>
+             </ul>
+             <div class="formula-box">PDC(ar) = ${gabarito18} lb</div>`
+        };
+        enunciadoHTML = `
+          <span class="tag-location">DATA DOS DADOS: ${dataTexto} | LOCAL: ${localTexto} | PROFUNDIDADE: ${profTotalM} m (${classProf}) | TIPO DE POÇO: ${pocoSorteado.tipo}${pocoSorteado.sufixo}</span><br>
+          Em <strong>${dataTexto}</strong>, <strong>${prof.funcao} ${prof.nome}</strong> registrou a seguinte composição de comandos (comprimento unitário de ${compDC18} pés cada):<br>
+          ${secoes18.map((s, i) => `- Seção ${i + 1}: <strong>${s.n} comandos</strong> de peso nominal <strong>${s.peso} lb/pé</strong><br>`).join('')}<br>
+          <span class="formula-tag">Fórmula: PDC(ar) = (Nº DC<sub>1</sub> × comp. DC × PNDC<sub>1</sub>) + (Nº DC<sub>2</sub> × comp. DC × PNDC<sub>2</sub>) ${numSecoes18 === 3 ? '+ (Nº DC<sub>3</sub> × comp. DC × PNDC<sub>3</sub>)' : ''}</span>
+          <strong>Determine:</strong> O peso total dos comandos no ar, em <strong>lb</strong>.`;
+        break;
+    }
+
+    const areaExercicio = document.getElementById('area-exercicio');
+    areaExercicio.innerHTML = enunciadoHTML + avisoDesistenciaHTML;
+    areaExercicio.classList.remove('fade-in');
+    void areaExercicio.offsetWidth;  
+    areaExercicio.classList.add('fade-in');
+  }
+
+
+  function validarResposta() {
+    if(respondido) return;
+    const divResp = document.getElementById('area-resposta');
+
+    if (abaAtual === 16) {
+      const inNovo = document.getElementById('inputUserNovo');
+      const inPremium = document.getElementById('inputUserPremium');
+      const inClasse2 = document.getElementById('inputUserClasse2');
+      const vNovo = parseFloat(inNovo.value.replace(',', '.'));
+      const vPremium = parseFloat(inPremium.value.replace(',', '.'));
+      const vClasse2 = parseFloat(inClasse2.value.replace(',', '.'));
+      if (isNaN(vNovo) || isNaN(vPremium) || isNaN(vClasse2)) { mostrarNotificacao("Preencha todos os valores", "error"); return; }
+      respondido = true;
+      inNovo.disabled = true; inPremium.disabled = true; inClasse2.disabled = true;
+      divResp.style.display = 'block';
+      const g = ex.gabaritoTriplo;
+      const acertouTudo =
+        Math.abs(vNovo - g.novo) <= ex.tolerante &&
+        Math.abs(vPremium - g.premium) <= ex.tolerante &&
+        Math.abs(vClasse2 - g.classe2) <= ex.tolerante;
+      if (acertouTudo) {
+        placaresPorExercicio[abaAtual].certos++;
+        divResp.innerHTML = `<div class="status-banner status-acerto">RESPOSTA CORRETA!</div>`;
+        registrarTentativa(abaAtual);
+      } else {
+        placaresPorExercicio[abaAtual].errados++;
+        divResp.innerHTML = `<div class="status-banner status-erro">RESPOSTA INCORRETA</div>`;
+      }
+      divResp.innerHTML += `<div class="explicacao-premium"><strong>Gabarito Esperado:</strong> Novo = ${g.novo} psi | Premium = ${g.premium} psi | Classe 2 = ${g.classe2} psi<br><br><strong>Passo a Passo Técnico:</strong><br>${ex.exp}</div>`;
+      atualizarVisualPlacar();
+      return;
+    }
+
+    let inputField = document.getElementById('inputUser');
+    const val = parseFloat(inputField.value.replace(',', '.'));
+    if(isNaN(val)) { alert("Insira um número válido!"); return; }
+    respondido = true; inputField.disabled = true;
+    divResp.style.display = 'block';
+    if(Math.abs(val - ex.gabarito) <= ex.tolerante) {
+      placaresPorExercicio[abaAtual].certos++;
+      divResp.innerHTML = `<div class="status-banner status-acerto">RESPOSTA CORRETA!</div>`;
+      registrarTentativa(abaAtual);
+    } else {
+      placaresPorExercicio[abaAtual].errados++;
+      divResp.innerHTML = `<div class="status-banner status-erro">RESPOSTA INCORRETA</div>`;
+    }
+    divResp.innerHTML += `<div class="explicacao-premium"><strong>Gabarito Esperado:</strong> ${ex.gabarito}<br><br><strong>Passo a Passo Técnico:</strong><br>${ex.exp}</div>`;
+    atualizarVisualPlacar();
+  }
+
+  function desistirEVerResposta() {
+    if(respondido) return; respondido = true;
+    const divResp = document.getElementById('area-resposta');
+    divResp.style.display = 'block';
+
+    if (abaAtual === 16) {
+      document.getElementById('inputUserNovo').disabled = true;
+      document.getElementById('inputUserPremium').disabled = true;
+      document.getElementById('inputUserClasse2').disabled = true;
+      placaresPorExercicio[abaAtual].desistencias++;
+      const g = ex.gabaritoTriplo;
+      divResp.innerHTML = `<div class="status-banner status-desistencia">DESISTÊNCIA REGISTRADA</div><div class="explicacao-premium"><strong>Gabarito Esperado:</strong> Novo = ${g.novo} psi | Premium = ${g.premium} psi | Classe 2 = ${g.classe2} psi<br><br><strong>Passo a Passo Técnico:</strong><br>${ex.exp}</div>`;
+      atualizarVisualPlacar();
+      return;
+    }
+
+    document.getElementById('inputUser').disabled = true;
+    placaresPorExercicio[abaAtual].desistencias++;
+    divResp.innerHTML = `<div class="status-banner status-desistencia">DESISTÊNCIA REGISTRADA</div><div class="explicacao-premium"><strong>Gabarito Esperado:</strong> ${ex.gabarito}<br><br><strong>Passo a Passo Técnico:</strong><br>${ex.exp}</div>`;
+    atualizarVisualPlacar();
+  }
+
+  function toggleCalculadora() { document.getElementById('calcSidebar').classList.toggle('open'); }
+
+  function toggleSugestao() {
+    const overlay = document.getElementById('sugestaoOverlay');
+    overlay.classList.toggle('open');
+    if (overlay.classList.contains('open')) {
+      document.getElementById('sugestaoTexto').focus();
+    } else {
+      document.getElementById('sugestaoTexto').value = '';
+      atualizarContadorSugestao();
+    }
+  }
+
+  function atualizarContadorSugestao() {
+    const texto = document.getElementById('sugestaoTexto').value;
+    document.getElementById('sugestaoContador').innerText = `${texto.length} / 2000`;
+  }
+
+  async function enviarSugestao() {
+    const textoEl = document.getElementById('sugestaoTexto');
+    const texto = textoEl.value.trim();
+    const btn = document.getElementById('btnEnviarSugestao');
+
+    if (!texto) {
+      mostrarNotificacao("Escreva algo antes de enviar.", "error");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Enviando...";
+
+    try {
+            await db.ref('sugestoes').push({
+        texto: texto,
+        data: new Date().toISOString()
+      });
+
+      mostrarNotificacao("Sugestão enviada. Obrigado pela contribuição");
+      textoEl.value = '';
+      atualizarContadorSugestao();
+      toggleSugestao();
+    } catch (erro) {
+      console.warn("[Sugestão] Falha ao enviar:", erro);
+      mostrarNotificacao("Não consegui enviar agora. Tente novamente em instantes.", "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Enviar anonimamente";
+    }
+  }
+
+   const ADMIN_SUGESTOES_HASH = 'e45c4aeaaca76996694901add4af91dd52e3117f4cb231ca23f8ab54c6fcae1d';
+
+  function toggleVerSugestoes() {
+    const overlay = document.getElementById('verSugestoesOverlay');
+    overlay.classList.toggle('open');
+    if (overlay.classList.contains('open')) {
+      document.getElementById('verSugestoesSenhaBox').style.display = 'block';
+      document.getElementById('verSugestoesListaBox').style.display = 'none';
+      document.getElementById('senhaAdminFeedback').style.display = 'none';
+      document.getElementById('senhaAdminSugestoes').value = '';
+      setTimeout(() => document.getElementById('senhaAdminSugestoes').focus(), 50);
+    }
+  }
+
+  async function verificarSenhaAdminSugestoes() {
+    const senha = document.getElementById('senhaAdminSugestoes').value;
+    const hash = await gerarHashSenha(senha);
+    const feedback = document.getElementById('senhaAdminFeedback');
+
+    if (hash !== ADMIN_SUGESTOES_HASH) {
+      feedback.style.display = 'flex';
+      return;
+    }
+    feedback.style.display = 'none';
+
+    document.getElementById('verSugestoesSenhaBox').style.display = 'none';
+    document.getElementById('verSugestoesListaBox').style.display = 'block';
+    renderizarListaSugestoes();
+  }
+
+  async function renderizarListaSugestoes() {
+    const container = document.getElementById('listaSugestoesConteudo');
+    container.innerHTML = '<p class="ranking-vazio">Carregando sugestões...</p>';
+
+    let lista = [];
+    try {
+      const snapshot = await db.ref('sugestoes').once('value');
+      const dados = snapshot.exists() ? snapshot.val() : {};
+      lista = Object.entries(dados)
+        .map(([chave, valor]) => ({ chave, ...valor }))
+        .sort((a, b) => new Date(b.data) - new Date(a.data));
+    } catch (erro) {
+      console.warn("[Sugestão] Falha ao carregar lista global:", erro);
+      container.innerHTML = '<p class="ranking-vazio">Não foi possível carregar as sugestões agora. Tente novamente.</p>';
+      return;
+    }
+
+    if (lista.length === 0) {
+      container.innerHTML = '<p class="ranking-vazio">Nenhuma sugestão enviada.</p>';
+      return;
+    }
+
+    container.innerHTML = lista.map(item => {
+      const data = new Date(item.data);
+      const dataFormatada = data.toLocaleString('pt-BR');
+      const textoEscapado = item.texto
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const chaveEscapada = item.chave.replace(/'/g, "\\'");
+      return `<div style="border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; position: relative;">
+        <button type="button" onclick="excluirSugestao('${chaveEscapada}')" title="Excluir sugestão" aria-label="Excluir sugestão" style="position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; color: var(--text-dim); cursor: pointer; font-size: 0.75rem; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0;">✕</button>
+        <div style="font-size: 0.7rem; color: var(--text-dim); font-weight: 700; margin-bottom: 6px; padding-right: 24px;">${dataFormatada}</div>
+        <div style="font-size: 0.9rem; white-space: pre-wrap;">${textoEscapado}</div>
+      </div>`;
+    }).join('');
+  }
+
+  async function excluirSugestao(chave) {
+    try {
+      await db.ref('sugestoes/' + chave).remove();
+      renderizarListaSugestoes();
+    } catch (erro) {
+      console.warn("[Sugestão] Falha ao excluir:", erro);
+      mostrarNotificacao("Não consegui excluir agora. Tente novamente.", "error");
+    }
+  }
+  
+  function inicializarMecanicaResize2D() {
+    const sidebar = document.getElementById('calcSidebar'); const handle2d = document.getElementById('calcResize2D');
+    let isResizing = false; let startWidth, startHeight, startX, startY;
+    
+    function startResize(e) {
+      isResizing = true; 
+      startWidth = parseInt(document.defaultView.getComputedStyle(sidebar).width, 10); 
+      startHeight = parseInt(document.defaultView.getComputedStyle(sidebar).height, 10);
+      let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      startX = clientX; startY = clientY; 
+      document.body.style.userSelect = 'none';
+    }
+
+    function moveResize(e) {
+      if (!isResizing) return;
+      let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+      let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+      let nL = startWidth + (startX - clientX); 
+      let nA = startHeight + (clientY - startY);
+      if (nL >= 260 && nL <= window.innerWidth * 0.98) sidebar.style.width = nL + 'px'; 
+      if (nA >= 350 && nA <= window.innerHeight * 0.98) sidebar.style.height = nA + 'px';
+    }
+
+    function stopResize() { 
+      isResizing = false; 
+      document.body.style.userSelect = 'auto'; 
+    }
+
+    if(handle2d) {
+      handle2d.addEventListener('mousedown', startResize);
+      handle2d.addEventListener('touchstart', startResize, { passive: true });
+    }
+    window.addEventListener('mousemove', moveResize);
+    window.addEventListener('touchmove', moveResize, { passive: true });
+    window.addEventListener('mouseup', stopResize);
+    window.addEventListener('touchend', stopResize);
+  }
+
+  let calcQueue = ""; let displayQueue = ""; let valN = 2;
+  let lastAns = "0"; let isRad = false;
+
+    function nthRoot(x, n) {
+    if (x < 0) {
+      if (Number.isInteger(n) && n % 2 !== 0) {
+        return -Math.pow(-x, 1 / n);
+      }
+      return NaN; 
+    }
+    return Math.pow(x, 1 / n);
+  }
+
+  function factorial(n) {
+    n = Math.round(n);
+    if (n < 0) return NaN;
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+
+  function permutation(n, r) {
+    n = Math.round(n); r = Math.round(r);
+    if (n < 0 || r < 0 || r > n) return NaN;
+    return factorial(n) / factorial(n - r);
+  }
+
+  function combination(n, r) {
+    n = Math.round(n); r = Math.round(r);
+    if (n < 0 || r < 0 || r > n) return NaN;
+    return factorial(n) / (factorial(r) * factorial(n - r));
+  }
+
+  // Localiza o início do operando imediatamente à ESQUERDA da posição `endIdx`.
+  // Reconhece tanto números simples (com sinal opcional) quanto grupos entre
+  // parênteses balanceados (mesmo aninhados), incluindo o nome de função que
+  // os precede (ex.: "Math.sin(30)").
+  function scanOperandLeft(s, endIdx) {
+    let i = endIdx;
+    if (i > 0 && s[i - 1] === ')') {
+      let depth = 0, j = i;
+      while (j > 0) {
+        j--;
+        if (s[j] === ')') depth++;
+        else if (s[j] === '(') { depth--; if (depth === 0) break; }
+      }
+      let k = j;
+      while (k > 0 && /[A-Za-z0-9_.]/.test(s[k - 1])) k--;
+      if (k > 0 && s[k - 1] === '-') k--;
+      return k;
+    }
+    let j = i;
+    while (j > 0 && /[0-9.]/.test(s[j - 1])) j--;
+    if (j > 0 && s[j - 1] === '-') j--;
+    return j;
+  }
+
+  // Localiza o fim do operando imediatamente à DIREITA da posição `startIdx`.
+  function scanOperandRight(s, startIdx) {
+    let i = startIdx;
+    if (s[i] === '-') i++;
+    if (s[i] === '(') {
+      let depth = 0, j = i;
+      while (j < s.length) {
+        if (s[j] === '(') depth++;
+        else if (s[j] === ')') { depth--; if (depth === 0) { j++; break; } }
+        j++;
+      }
+      return j;
+    }
+    let j = i;
+    while (j < s.length && /[0-9.]/.test(s[j])) j++;
+    return j;
+  }
+
+  // Converte todas as ocorrências de um operador binário textual (ex.: "nPr")
+  // em uma chamada de função JS válida, respeitando operandos entre parênteses.
+  function convertBinaryMarker(expr, marker, funcName, invertArgs, fallbackLeft) {
+    let idx;
+    while ((idx = expr.indexOf(marker)) !== -1) {
+      const leftStart = scanOperandLeft(expr, idx);
+      let left = expr.slice(leftStart, idx);
+      let start = leftStart;
+      if (!left && fallbackLeft !== undefined) { left = String(fallbackLeft); start = idx; }
+      const rightStart = idx + marker.length;
+      const rightEnd = scanOperandRight(expr, rightStart);
+      const right = expr.slice(rightStart, rightEnd);
+      if (!left || !right) throw new Error('operando inválido para ' + marker);
+      const args = invertArgs ? (right + ', ' + left) : (left + ', ' + right);
+      expr = expr.slice(0, start) + funcName + '(' + args + ')' + expr.slice(rightEnd);
+    }
+    return expr;
+  }
+
+  // Converte o "!" pós-fixado (fatorial) em factorial(...), respeitando parênteses.
+  function convertFactorial(expr) {
+    let idx;
+    while ((idx = expr.indexOf('!')) !== -1) {
+      const start = scanOperandLeft(expr, idx);
+      const operand = expr.slice(start, idx);
+      if (!operand) throw new Error('operando inválido para !');
+      expr = expr.slice(0, start) + 'factorial(' + operand + ')' + expr.slice(idx + 1);
+    }
+    return expr;
+  }
+
+  // Converte "Math.<fn>(...)" para converter graus->radianos, respeitando
+  // parênteses aninhados no argumento (ex.: Math.sin(Math.sqrt(4)+1)).
+  // A versão anterior usava regex "[^)]+" que parava no primeiro ")" e
+  // cortava o argumento ao meio quando havia uma função aninhada dentro.
+  function convertTrigToDegrees(expr, jsFuncName) {
+    const marker = "Math." + jsFuncName + "(";
+    let result = "";
+    let i = 0;
+    while (i < expr.length) {
+      const idx = expr.indexOf(marker, i);
+      if (idx === -1) { result += expr.slice(i); break; }
+      result += expr.slice(i, idx);
+      const openIdx = idx + marker.length - 1;
+      let depth = 0, j = openIdx;
+      while (j < expr.length) {
+        if (expr[j] === '(') depth++;
+        else if (expr[j] === ')') { depth--; if (depth === 0) break; }
+        j++;
+      }
+      const arg = expr.slice(openIdx + 1, j);
+      const argConvertido = convertTrigToDegrees(arg, jsFuncName);
+      result += "Math." + jsFuncName + "((" + argConvertido + ") * Math.PI / 180)";
+      i = j + 1;
+    }
+    return result;
+  }
+
+  let justEvaluated = false;
+
+  function handleCalcCore(token) {
+    const display = document.getElementById('calcDisplay'); const history = document.getElementById('calcHistory');
+    if (!display) return;
+
+    if (justEvaluated) {
+      if (/^[0-9.]$/.test(token)) { calcQueue = ""; displayQueue = ""; }
+      justEvaluated = false;
+    }
+
+    if (token === 'AC') {
+      calcQueue = ""; displayQueue = ""; display.innerText = "0"; if(history) history.innerText = "";
+    } else if (token === 'DEL') {
+      const tokensDisplay = ['sin(', 'cos(', 'tan(', 'log(', 'ln(', 'abs(', 'ⁿ√', 'Ans'];
+      let apagado = false;
+      for (let f of tokensDisplay) {
+        if (displayQueue.endsWith(f)) {
+          displayQueue = displayQueue.slice(0, -f.length);
+          if (f === 'ln(') calcQueue = calcQueue.slice(0, -9);
+          else if (f === 'log(') calcQueue = calcQueue.slice(0, -11);
+          else if (['sin(', 'cos(', 'tan(', 'abs('].includes(f)) calcQueue = calcQueue.slice(0, -9);
+          else if (f === 'ⁿ√') calcQueue = calcQueue.slice(0, -2);
+          else if (f === 'Ans') calcQueue = calcQueue.slice(0, -String(lastAns).length);
+          apagado = true;
+          break;
+        }
+      }
+      if (!apagado && displayQueue.length > 0) {
+        if (displayQueue.endsWith('**2')) {
+          displayQueue = displayQueue.slice(0, -3);
+          calcQueue = calcQueue.slice(0, -3);
+        } else if (displayQueue.endsWith('²')) {
+          displayQueue = displayQueue.slice(0, -1);
+          calcQueue = calcQueue.slice(0, -3);
+        } else if (displayQueue.endsWith('%')) {
+          displayQueue = displayQueue.slice(0, -1);
+          calcQueue = calcQueue.slice(0, -4);
+        } else {
+          displayQueue = displayQueue.slice(0, -1);
+          calcQueue = calcQueue.slice(0, -1);
+        }
+      }
+      display.innerText = displayQueue || "0";
+    } else if (token === 'setN') {
+      calcQueue = "N="; displayQueue = "N=";
+      display.innerText = displayQueue;
+    } else if (token === '=') {
+      try {
+        let expr = calcQueue;
+        if (expr.startsWith("N=")) {
+          let valStr = expr.substring(2);
+          let parsedN = parseFloat(valStr);
+          if (!isNaN(parsedN)) {
+            valN = parsedN;
+            display.innerText = "N = " + valN;
+            if(history) history.innerText = "Valor de N salvo";
+            calcQueue = ""; displayQueue = "";
+            return;
+          } else {
+            display.innerText = "Error"; return;
+          }
+        }
+        
+        expr = expr.replace(/(^|[^0-9.])0+(?=[0-9])/g, '$1');
+        expr = expr.replace(/π/g, "Math.PI").replace(/e/g, "Math.E");
+        expr = expr.replace(/N/g, valN);
+        expr = convertBinaryMarker(expr, 'nPr', 'permutation', false);
+        expr = convertBinaryMarker(expr, 'nCr', 'combination', false);
+        expr = convertFactorial(expr);
+        expr = convertBinaryMarker(expr, 'ⁿ√', 'nthRoot', true, valN);
+        expr = expr.replace(/√\(([^)]+)\)/g, "Math.sqrt($1)").replace(/√([0-9.]+)/g, "Math.sqrt($1)");
+        
+        if (!isRad) {
+          expr = convertTrigToDegrees(expr, 'sin');
+          expr = convertTrigToDegrees(expr, 'cos');
+          expr = convertTrigToDegrees(expr, 'tan');
+        }
+
+        while(expr.includes("**")) {
+          let antes = expr;
+          expr = expr.replace(/([0-9.]+)\s*\*\*\s*([0-9.]+)/g, "Math.pow($1, $2)");
+          if(expr === antes) break;
+        }
+
+        let abertos = (expr.match(/\(/g) || []).length;
+        let fechados = (expr.match(/\)/g) || []).length;
+        while(abertos > fechados) { expr += ")"; displayQueue += ")"; abertos--; }
+        
+        let res = eval(expr);
+        if (res !== undefined && !isNaN(res)) {
+          display.innerText = Number(res.toFixed(6));
+          lastAns = String(res);
+          if(history) history.innerText = displayQueue;
+          calcQueue = String(res); displayQueue = String(res);
+          justEvaluated = true;
+        } else {
+          display.innerText = "Error";
+        }
+      } catch(e) { display.innerText = "Error"; }
+    } else if (token === 'yroot') {
+      calcQueue += "ⁿ√"; displayQueue += "ⁿ√"; display.innerText = displayQueue;
+    } else if (token === 'sqrt') {
+      calcQueue += "Math.sqrt("; displayQueue += "√("; display.innerText = displayQueue;
+    } else if (token === 'sqr') {
+      calcQueue += "**2"; displayQueue += "²"; display.innerText = displayQueue;
+    } else if (token === '^') {
+      calcQueue += "**"; displayQueue += "^"; display.innerText = displayQueue;
+    } else if (token === 'pi') {
+      calcQueue += "π"; displayQueue += "π"; display.innerText = displayQueue;
+    } else if (token === 'e') {
+      calcQueue += "e"; displayQueue += "e"; display.innerText = displayQueue;
+    } else if (['sin','cos','tan','ln','log','abs'].includes(token)) {
+      let jsFunc = token;
+      if (token === 'ln') jsFunc = 'log';
+      else if (token === 'log') jsFunc = 'log10';
+      calcQueue += "Math." + jsFunc + "(";
+      displayQueue += token + "("; display.innerText = displayQueue;
+    } else if (token === 'radDeg') {
+      isRad = !isRad;
+      const md = document.getElementById('modeDeg'); const mr = document.getElementById('modeRad');
+      if(md) md.classList.toggle('active', !isRad); if(mr) mr.classList.toggle('active', isRad);
+    } else if (token === 'neg') {
+      if (display.innerText !== "0") {
+        if (display.innerText.startsWith("-")) {
+          display.innerText = display.innerText.substring(1);
+          displayQueue = displayQueue.substring(1); calcQueue = calcQueue.substring(1);
+        } else {
+          display.innerText = "-" + display.innerText;
+          displayQueue = "-" + displayQueue; calcQueue = "-" + calcQueue;
+        }
+      }
+    } else if (token === 'ANS') {
+      calcQueue += lastAns; displayQueue += "Ans"; display.innerText = displayQueue;
+    } else if (token === 'inv') {
+      calcQueue = "1/(" + calcQueue + ")"; displayQueue = "1/(" + displayQueue + ")"; display.innerText = displayQueue;
+    } else if (token === 'fact') {
+      calcQueue += "!"; displayQueue += "!"; display.innerText = displayQueue;
+    } else if (token === 'nPr') {
+      calcQueue += "nPr"; displayQueue += "nPr"; display.innerText = displayQueue;
+    } else if (token === 'nCr') {
+      calcQueue += "nCr"; displayQueue += "nCr"; display.innerText = displayQueue;
+    } else if (token === '%') {
+      calcQueue += "/100"; displayQueue += "%"; display.innerText = displayQueue;
+    } else {
+      let viewToken = token;
+      if (token === '*') viewToken = '×';
+      if (token === '/') viewToken = '÷';
+      calcQueue += token; displayQueue += viewToken; display.innerText = displayQueue;
+    }
+  }
+
+  // ===== Valor absoluto |x| =====
+  // Ao apertar |x| abrem-se duas barras "||" e o que for digitado fica dentro delas.
+  // Para sair de dentro das barras, aperte |x| de novo depois de um número (fecha).
+  // "=" fecha automaticamente as barras que ficaram abertas.
+  let absOpen = 0;   // barras abertas (a de fechamento é exibida automaticamente)
+  let absLog = [];   // 'o' = abriu, 'c' = fechou — um item para cada "|" gravado em displayQueue
+
+  function calcResetAbs() { absOpen = 0; absLog = []; }
+
+  function calcAbsFimDeOperando() {
+    if (!displayQueue) return false;
+    const ult = displayQueue.slice(-1);
+    if (ult === '|') return absLog[absLog.length - 1] === 'c';
+    return /[0-9.)!%²πes]/.test(ult);
+  }
+
+  function calcFecharTodasBarras() {
+    while (absOpen > 0) { calcQueue += ")"; displayQueue += "|"; absLog.push('c'); absOpen--; }
+  }
+
+  // Mostra o texto digitado + cursor + barras de fechamento pendentes
+  function calcRenderAbs() {
+    const d = document.getElementById('calcDisplay');
+    if (!d || absOpen <= 0) return;
+    d.innerHTML = displayQueue + '<span class="calc-caret"></span>' + '|'.repeat(absOpen);
+  }
+
+  function handleCalc(token) {
+    const display = document.getElementById('calcDisplay');
+    if (!display) return;
+
+    if (token === 'abs') {
+      if (justEvaluated) { calcQueue = ""; displayQueue = ""; justEvaluated = false; calcResetAbs(); }
+      if (absOpen > 0 && calcAbsFimDeOperando()) {
+        // já há número dentro das barras: fecha
+        calcQueue += ")"; displayQueue += "|"; absLog.push('c'); absOpen--;
+      } else {
+        if (calcAbsFimDeOperando()) { calcQueue += "*"; displayQueue += "×"; } // 3|x| => 3×|x|
+        calcQueue += "Math.abs("; displayQueue += "|"; absLog.push('o'); absOpen++;
+      }
+      if (absOpen > 0) calcRenderAbs(); else display.innerText = displayQueue;
+      return;
+    }
+
+    if (token === 'DEL' && displayQueue.endsWith('|') && absLog.length) {
+      const ev = absLog.pop();
+      displayQueue = displayQueue.slice(0, -1);
+      if (ev === 'o') { calcQueue = calcQueue.slice(0, -"Math.abs(".length); absOpen--; }
+      else            { calcQueue = calcQueue.slice(0, -1); absOpen++; }
+      if (absOpen > 0) calcRenderAbs(); else display.innerText = displayQueue || "0";
+      return;
+    }
+
+    if (token === '=' && !calcQueue.startsWith("N=")) calcFecharTodasBarras();
+    if (token === 'inv') calcFecharTodasBarras();
+
+    handleCalcCore(token);
+
+    if (token === 'AC' || token === 'setN' || (token === '=' && justEvaluated)) calcResetAbs();
+    calcRenderAbs();
+  }
+
+  (function monitorarConexaoAuth() {
+    const el = document.getElementById('authStatus');
+    if (!el) return;
+    const VERSAO = 'v6.6';
+    const marcar = (txt, cls) => { el.textContent = VERSAO + ' · ' + txt; el.className = 'auth-status ' + cls; };
+    marcar('verificando servidor…', '');
+    try {
+      db.ref('.info/connected').on('value', snap => {
+        if (snap.val() === true) marcar('servidor conectado', 'ok');
+        else marcar('sem conexão com o servidor', 'off');
+      });
+    } catch (e) {
+      marcar('Firebase não carregou', 'off');
+    }
+    setTimeout(() => { if (el.className.indexOf('ok') === -1) marcar('sem conexão com o servidor', 'off'); }, 8000);
+  })();
+</script>
+
+
+</body></html>
